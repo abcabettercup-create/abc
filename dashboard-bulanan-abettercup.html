@@ -1290,6 +1290,7 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
       </div>
       <div class="frow fend">
         <div class="fgrp"><span class="fl">Produk</span><div class="chips" id="rk_prodChips" role="group" aria-label="Pilih produk"></div></div>
+        <div class="fgrp"><span class="fl">Variant</span><div class="chips" id="rk_varChips" role="group" aria-label="Filter variant Reguler atau Large"></div></div>
         <div class="fgrp"><span class="fl">Penjualan</span><div class="chips" id="rk_chChips" role="group" aria-label="Filter online offline"></div></div>
         <div class="fgrp"><span class="fl">Area</span><div class="chips" id="rk_areaChips" role="group" aria-label="Filter area rekap"></div></div>
         <div class="fgrp"><span class="fshow">Ditampilkan: <b id="rk_show"></b></span>
@@ -3320,7 +3321,7 @@ function renderMon(){
 }
 
 /* ===== Halaman 16: Rekap Better Cup per tanggal ===== */
-const RKS={mode:'m',m:'',w:'',area:'all',prod:'all',ch:'all',met:'q',items:[]};
+const RKS={mode:'m',m:'',w:'',area:'all',prod:'all',ch:'all',met:'q',items:[],vr:'all'};
 const RKP=[['qc','Better Cup','Cup',1,'var(--net)'],['qp','Pastry','Pcs',3,'var(--disc)'],['ql','Better 1 L','Btl',2,'var(--on)'],['qt','Tumbler','Pcs',5,'var(--tax)'],['qm','Mineral','Btl',4,'var(--off)'],['bd','Bundling','Paket',-1,'var(--c3)']];
 let BNDC=null,BNDsrc=null;
 function bndIdx(ch){ch=ch||'all';if(BNDsrc!==D.bnd||!BNDC){BNDsrc=D.bnd;BNDC={}}if(BNDC[ch])return BNDC[ch];const R={day:{}};BNDC[ch]=R;const B=D.bnd;if(!B)return R;
@@ -3360,6 +3361,7 @@ function renderRk(){
   mk('rk_modeChips',[['m','Monthly'],['w','Weekly']],RKS.mode,v=>{RKS.mode=v;renderRk()});
   mk('rk_metChips',RKM,RKS.met,v=>{RKS.met=v;renderRk()});
   mk('rk_areaChips',[['all','Semua area'],['jkt',AREAS.jkt.name],['sby',AREAS.sby.name]],RKS.area,v=>{RKS.area=v;renderRk()});
+  mk('rk_varChips',[['all','Semua variant'],['Reguler','Reguler'],['Large','Large']],RKS.vr,v=>{RKS.vr=v;renderRk()});
   chChips('rk_chChips',RKS.ch,v=>{RKS.ch=v;renderRk()});
   prodChips('rk_prodChips',RKS,renderRk);
   // item terpilih
@@ -3387,20 +3389,21 @@ function renderRk(){
   const hasTx=(o,i)=>{if(i<0)return false;const r=chRow(o,i,RKS.ch);return !!r&&((r[0]||0)>0||(r[1]||0)>0||(r[8]||0)>0)};
   const lbl=M?mlabel(RKS.m):sel.options[sel.selectedIndex].text;
   const metL=RKM.find(x=>x[0]===RKS.met)[1],itL=RKS.items.length?(RKS.items.length<=3?RKS.items.join(', '):RKS.items.length+' item'):'';
-  $('rk_show').textContent=lbl+', '+metL+', '+(RKS.area==='all'?'Semua area':AREAS[RKS.area].name)+chLbl(RKS.ch)+(itL?', item: '+itL:'');
+  $('rk_show').textContent=lbl+', '+metL+', '+(RKS.area==='all'?'Semua area':AREAS[RKS.area].name)+chLbl(RKS.ch)+(RKS.vr!=='all'?', variant: '+RKS.vr+' (menu tanpa variant, mis. bundle & pastry, tidak dihitung)':'')+(itL?', item: '+itL:'');
   // data mentah per item (dibutuhkan untuk Gross/Net Sales & filter item)
-  const needRaw=RKS.met!=='q'||RKS.items.length>0||!$('rk_ipanel').hidden;
+  const needRaw=RKS.met!=='q'||RKS.items.length>0||RKS.vr!=='all'||!$('rk_ipanel').hidden;
   if(needRaw&&!DBC){$('rk_wrap').innerHTML='<div class="empty">Menyiapkan data per item…</div>';loadDb().then(renderRk).catch(e=>{$('rk_wrap').innerHTML='<div class="empty">Gagal memuat data: '+e.message+'</div>'});return}
   let V=null,ISEL=null,GRP=null,AL=null;
   if(DBC&&needRaw){const X=DBC,pos=new Map(days.map((d,k)=>[d,k])),dk=X.dates.map(d=>pos.has(d)?pos.get(d):-1),oset=new Set(outs),pc=xCh(X);
     const PK=RKP.filter(p=>prodHas(RKS,p[0])),isB=X.cl.map(c=>c==='Bundle_Package'),selN=new Set(RKS.items);
+    const VOK=RKS.vr==='all'?null:X.vl.map(v=>RKS.vr==='Reguler'?(v==='Reguler'||v==='Regular'):v===RKS.vr);
     ISEL=RKS.items.length?new Set(X.nl.map((n,j)=>selN.has(n)?j:-1).filter(j=>j>=0)):null;
     V={};PK.forEach(p=>{V[p[0]]={};outs.forEach(o=>V[p[0]][o]=days.map(()=>0))});GRP=new Set();
-    if(ISEL){AL={};outs.forEach(o=>AL[o]=days.map(()=>0))}
+    if(ISEL||VOK){AL={};outs.forEach(o=>AL[o]=days.map(()=>0))}
     const IL=new Map();
-    for(let i=0;i<X.d.length;i++){const k=dk[X.d[i]];if(k<0)continue;const o=X.outlets[X.o[i]];if(!oset.has(o))continue;if(!chOKp(RKS.ch,pc[X.p[i]]))continue;
+    for(let i=0;i<X.d.length;i++){const k=dk[X.d[i]];if(k<0)continue;if(VOK&&!VOK[X.v[i]])continue;const o=X.outlets[X.o[i]];if(!oset.has(o))continue;if(!chOKp(RKS.ch,pc[X.p[i]]))continue;
       const n=X.n[i],mp=X.maps[X.mp[i]],q=X.q[i],gv=X.g[i]-X.rf[i],nv=X.nt[i];
-      if(AL&&ISEL.has(n))AL[o][k]+=RKS.met==='g'?gv:nv;
+      if(AL&&(!ISEL||ISEL.has(n)))AL[o][k]+=RKS.met==='g'?gv:nv;
       for(const p of PK){const w=p[3]<0?(isB[X.c[i]]?1:0):(mp.m[p[3]-1]||0);if(!w)continue;
         let it=IL.get(n);if(!it){it={nm:X.nl[n],q:0,v:0,last:-1};IL.set(n,it)}if(it.last!==i){it.last=i;it.q+=q;it.v+=RKS.met==='g'?gv:nv}
         if(ISEL&&!ISEL.has(n))continue;if(ISEL)GRP.add(p[0]);
@@ -3428,7 +3431,7 @@ function renderRk(){
   const foot=`<tfoot><tr><td>Total</td>`+days.map((d,k)=>`<td>${futD(d)?'':fv(tot[k])}</td>`).join('')+`<td class="tt">${fv(TT)}</td><td>${nT}</td><td>${nT?fv(TT/nT):'-'}</td></tr></tfoot>`;
   FL.push({pk,pn,pu,tot:tot.slice(),TT,nT,pc});
   const unit=RKS.met==='q'?pu:metL+', Rp ribu';
-  return `<section><h2>Rekap ${pn} (${unit}) ${M?'per tanggal':'per hari'}, ${lbl}${itL?' · Item: '+itL.replace(/</g,'&lt;'):''}</h2><div class="tw"><table class="rkt${M?'':' wk'}">`+head+'<tbody>'+body+'</tbody>'+foot+'</table></div></section>';};
+  return `<section><h2>Rekap ${pn} (${unit}) ${M?'per tanggal':'per hari'}, ${lbl}${RKS.vr!=='all'?' · Variant: '+RKS.vr:''}${itL?' · Item: '+itL.replace(/</g,'&lt;'):''}</h2><div class="tw"><table class="rkt${M?'':' wk'}">`+head+'<tbody>'+body+'</tbody>'+foot+'</table></div></section>';};
   $('rk_pdf').onclick=()=>{
     const ar=RKS.area==='all'?'Semua area':AREAS[RKS.area].name,pr=prodLbl(RKS);
     $('rk_ph').innerHTML='<b>Rekap Produk a better cup</b> · '+lbl+' · '+metL+' · '+ar+' · '+pr+(itL?' · Item: '+itL.replace(/</g,'&lt;'):'')+'<br><small>Data s.d '+dLong(ld)+'. Dicetak '+new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})+'</small>';
@@ -3436,7 +3439,7 @@ function renderRk(){
     document.body.classList.add('pr-rekap');const done=()=>{document.body.classList.remove('pr-rekap');document.title=t;window.removeEventListener('afterprint',done)};
     window.addEventListener('afterprint',done);window.print();setTimeout(done,1500)};
   let bdet='';
-  const showP=RKP.filter(p=>prodHas(RKS,p[0])&&(!ISEL||GRP.has(p[0])));
+  const showP=RKP.filter(p=>prodHas(RKS,p[0])&&(!ISEL||GRP.has(p[0]))&&(RKS.vr==='all'||p[0]==='qc'));
   if(prodHas(RKS,'bd')&&(!ISEL||GRP.has('bd'))){const B=D.bnd,set=new Set(di.filter(i=>i>=0)),oset=new Set(outs),bsel=RKS.items.length?new Set(RKS.items.map(rkNm)):null;
     if(B){const T={},tot={};B.r.forEach(rw=>{if(!rowOK(rw,RKS.ch))return;const [d,oi,ni,q,nt]=rw,o=B.o[oi];if(!set.has(d)||!oset.has(o))return;if(bsel&&!bsel.has(rkNm(B.n[ni])))return;const t=T[ni]||(T[ni]={});t[o]=(t[o]||0)+q;tot[ni]=(tot[ni]||[0,0]);tot[ni][0]+=q;tot[ni][1]+=nt});
       const ids=Object.keys(tot).map(Number).sort((a,b)=>tot[b][0]-tot[a][0]);
@@ -3458,8 +3461,8 @@ function renderRk(){
         `<td class="tt">${fr(t)}</td><td>${n}</td><td>${n?fr(t/n):'-'}</td></tr>`});
     const nT=days.filter((d,k)=>outs.some(o=>hasTx(o,di[k]))).length;
     const foot=`<tfoot><tr><td>Total</td>`+days.map((d,k)=>`<td>${futD(d)?'':fr(tot[k])}</td>`).join('')+`<td class="tt">${fr(TT)}</td><td>${nT}</td><td>${nT?fr(TT/nT):'-'}</td></tr></tfoot>`;
-    return `<section><h2>Fluktuasi All Produk (${amL}, Rp ribu) ${M?'per tanggal':'per hari'}, ${lbl}${itL?' · Item: '+itL.replace(/</g,'&lt;'):''}</h2><p class="note" style="margin:0 0 8px">${itL?'Total item terpilih':'Total semua item (seluruh penjualan)'} per outlet, dalam Rp ribu.${RKS.met==='q'?' Saat tampilan Qty, tabel ini memakai Net Sales.':''}</p><div class="tw"><table class="rkt${M?'':' wk'}">`+head+'<tbody>'+body+'</tbody>'+foot+'</table></div></section>'};
-  $('rk_wrap').innerHTML=note+fluk()+(ISEL&&!showP.length?'<div class="empty">Item terpilih tidak termasuk produk yang dipilih, atau tidak ada penjualan pada periode ini.</div>':secs)+bdet;
+    return `<section><h2>Fluktuasi All Produk (${amL}, Rp ribu) ${M?'per tanggal':'per hari'}, ${lbl}${RKS.vr!=='all'?' · Variant: '+RKS.vr:''}${itL?' · Item: '+itL.replace(/</g,'&lt;'):''}</h2><p class="note" style="margin:0 0 8px">${itL?'Total item terpilih':RKS.vr!=='all'?'Total menu variant '+RKS.vr:'Total semua item (seluruh penjualan)'} per outlet, dalam Rp ribu.${RKS.met==='q'?' Saat tampilan Qty, tabel ini memakai Net Sales.':''}</p><div class="tw"><table class="rkt${M?'':' wk'}">`+head+'<tbody>'+body+'</tbody>'+foot+'</table></div></section>'};
+  $('rk_wrap').innerHTML=note+fluk()+(ISEL&&!showP.length?'<div class="empty">Item terpilih tidak termasuk produk yang dipilih, atau tidak ada penjualan pada periode ini.</div>':secs)+(RKS.vr!=='all'?'':bdet);
 }
 
 
