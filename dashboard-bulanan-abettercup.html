@@ -534,6 +534,7 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
     <button type="button" class="tab" role="tab" id="tab16" data-p="16" aria-controls="page16" aria-selected="false" tabindex="-1">Daily Prod</button>
     <button type="button" class="tab" role="tab" id="tab30" data-p="30" aria-controls="page30" aria-selected="false" tabindex="-1">Daily Analysis</button>
     <button type="button" class="tab" role="tab" id="tab31" data-p="31" aria-controls="page31" aria-selected="false" tabindex="-1">Fluktuasi</button>
+    <button type="button" class="tab" role="tab" id="tab32" data-p="32" aria-controls="page32" aria-selected="false" tabindex="-1">Daily Fluktuasi</button>
     <button type="button" class="tab" role="tab" id="tab18" data-p="18" aria-controls="page18" aria-selected="false" tabindex="-1">Monthly Prod</button>
     <button type="button" class="tab" role="tab" id="tab26" data-p="26" aria-controls="page26" aria-selected="false" tabindex="-1">Monthly Bill Trans</button>
     <button type="button" class="tab" role="tab" id="tab22" data-p="22" aria-controls="page22" aria-selected="false" tabindex="-1">Monthly Value (Exc Tax)</button>
@@ -1337,6 +1338,23 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
     <div class="phead" id="fk_ph"></div>
     <p class="note" style="margin-top:16px" id="fk_note"></p>
     <div id="fk_wrap"></div>
+  </div>
+
+  <div id="page32" role="tabpanel" aria-labelledby="tab32" hidden>
+    <div class="fpanel" role="group" aria-label="Filter Daily Fluktuasi">
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Periode</span><div class="chips" id="dfk_modeChips" role="group" aria-label="Monthly atau Weekly"></div></div>
+        <div class="fgrp"><span class="fl" id="dfk_pl">Bulan</span><select id="dfk_sel" aria-label="Pilih periode"></select>
+          <button type="button" class="chip" id="dfk_prev" aria-label="Periode sebelumnya">‹</button><button type="button" class="chip" id="dfk_next" aria-label="Periode berikutnya">›</button></div>
+      </div>
+      <div class="frow fend">
+        <div class="fgrp"><span class="fl">Metrik</span><div class="chips" id="dfk_metChips" role="group" aria-label="Pilih metrik"></div></div>
+        <div class="fgrp"><span class="fl">Area</span><div class="chips" id="dfk_areaChips" role="group" aria-label="Filter area"></div></div>
+        <div class="fgrp"><span class="fshow">Ditampilkan: <b id="dfk_show"></b></span></div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px" id="dfk_note"></p>
+    <div id="dfk_wrap"></div>
   </div>
 
   <div id="page17" role="tabpanel" aria-labelledby="tab17" hidden>
@@ -2805,16 +2823,16 @@ function renderPage1(){
   }finally{PFX='';Object.assign(S,saved)}
 }
 function showPage(n){
-  PAGE=n;document.body.dataset.pg=n;$('page1').hidden=n!==1;$('page2').hidden=n!==2;$('page3').hidden=n!==3;$('page4').hidden=n!==4;$('page5').hidden=n!==5;$('page6').hidden=n!==6;$('page7').hidden=n!==7;$('page8').hidden=n!==8;$('page9').hidden=n!==9;$('page10').hidden=n!==10;$('page11').hidden=n!==11;$('page12').hidden=n!==12;$('page13').hidden=n!==13;$('page14').hidden=n!==14;$('page15').hidden=n!==15;$('page16').hidden=n!==16;$('page17').hidden=n!==17;$('page18').hidden=n!==18;$('page19').hidden=n!==19;$('page20').hidden=n!==20;$('page21').hidden=n!==21;$('page22').hidden=n!==22;$('page23').hidden=n!==23;$('page24').hidden=n!==24;$('page25').hidden=n!==25;$('page26').hidden=n!==26;$('page27').hidden=n!==27;$('page28').hidden=n!==28;$('page29').hidden=n!==29;$('page30').hidden=n!==30;$('page31').hidden=n!==31;
+  PAGE=n;document.body.dataset.pg=n;$('page1').hidden=n!==1;$('page2').hidden=n!==2;$('page3').hidden=n!==3;$('page4').hidden=n!==4;$('page5').hidden=n!==5;$('page6').hidden=n!==6;$('page7').hidden=n!==7;$('page8').hidden=n!==8;$('page9').hidden=n!==9;$('page10').hidden=n!==10;$('page11').hidden=n!==11;$('page12').hidden=n!==12;$('page13').hidden=n!==13;$('page14').hidden=n!==14;$('page15').hidden=n!==15;$('page16').hidden=n!==16;$('page17').hidden=n!==17;$('page18').hidden=n!==18;$('page19').hidden=n!==19;$('page20').hidden=n!==20;$('page21').hidden=n!==21;$('page22').hidden=n!==22;$('page23').hidden=n!==23;$('page24').hidden=n!==24;$('page25').hidden=n!==25;$('page26').hidden=n!==26;$('page27').hidden=n!==27;$('page28').hidden=n!==28;$('page29').hidden=n!==29;$('page30').hidden=n!==30;$('page31').hidden=n!==31;$('page32').hidden=n!==32;
   document.querySelectorAll('.tab').forEach(b=>{const on=+b.dataset.p===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
-  if(n===1)renderPage1();else if(n===3)renderTrend();else if(n===4)renderTraffic();else if(n===5)renderDaily();else if(n===7)renderReport();else if(n===8)renderProduct();else if(n===9)renderWeekly();else if(n===10)renderBank();else if(n===11)renderOnline();else if(n===12)renderTarget();else if(n===13)renderAch();else if(n===14)renderTplan();else if(n===15)renderMon();else if(n===16)renderRk();else if(n===17)renderRh();else if(n===18)renderRb();else if(n===19)renderAp();else if(n===20)renderDsk();else if(n===21)renderPush();else if(n===22)renderMV('x');else if(n===23)renderMV('i');else if(n===26)renderMV('b');else if(n===27)renderVC();else if(n===28)renderAC();else if(n===29)renderSC();else if(n===30)renderDA();else if(n===31)renderFk();else if(n===24)renderEst();else if(n===25)renderSV();else if(n===2)render();
+  if(n===1)renderPage1();else if(n===3)renderTrend();else if(n===4)renderTraffic();else if(n===5)renderDaily();else if(n===7)renderReport();else if(n===8)renderProduct();else if(n===9)renderWeekly();else if(n===10)renderBank();else if(n===11)renderOnline();else if(n===12)renderTarget();else if(n===13)renderAch();else if(n===14)renderTplan();else if(n===15)renderMon();else if(n===16)renderRk();else if(n===17)renderRh();else if(n===18)renderRb();else if(n===19)renderAp();else if(n===20)renderDsk();else if(n===21)renderPush();else if(n===22)renderMV('x');else if(n===23)renderMV('i');else if(n===26)renderMV('b');else if(n===27)renderVC();else if(n===28)renderAC();else if(n===29)renderSC();else if(n===30)renderDA();else if(n===31)renderFk();else if(n===32)renderDFk();else if(n===24)renderEst();else if(n===25)renderSV();else if(n===2)render();
   if(n===6)exFilterText();
   window.scrollTo(0,0);
 }
 function initTabs(){
   const tabs=[...document.querySelectorAll('.tab')];
   tabs.forEach(b=>{b.onclick=()=>showPage(+b.dataset.p);
-    b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const ord=[1,2,9,5,3,4,8,11,10,25,7,15,24,21,16,30,31,18,26,22,23,17,29,27,28,19,20,12,13,14,6],k=ord.indexOf(PAGE),n=ord[(k+(e.key==='ArrowRight'?1:ord.length-1))%ord.length];showPage(n);$('tab'+n).focus()}}});
+    b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const ord=[1,2,9,5,3,4,8,11,10,25,7,15,24,21,16,30,31,32,18,26,22,23,17,29,27,28,19,20,12,13,14,6],k=ord.indexOf(PAGE),n=ord[(k+(e.key==='ArrowRight'?1:ord.length-1))%ord.length];showPage(n);$('tab'+n).focus()}}});
 }
 /* ===== Halaman 9: Weekly ===== */
 const WS={area:'all',outlet:'all',ch:'all',from:'',to:''};
@@ -3514,6 +3532,58 @@ function renderFk(){
   if(FKS.area==='all'){body+=grp(AREAS.jkt.name,OUT.filter(o=>AREAS.jkt.o.includes(o)))+grp(AREAS.sby.name,OUT.filter(o=>AREAS.sby.o.includes(o)))+grp('TOTAL',OUT)}
   else body+=grp('TOTAL '+AREAS[FKS.area].name,outs);
   $('fk_wrap').innerHTML=`<section><h2>Fluktuasi Online vs Offline per bulan · ${ML} · ${ar}</h2><div class="tw"><table class="rkt mo fk">${head}<tbody>${body}</tbody></table></div></section>`;
+}
+
+
+/* ===== Halaman 32: Daily Fluktuasi Online vs Offline per outlet per tanggal ===== */
+const DFKS={mode:'m',m:'',w:'',met:'n',area:'all'};
+function renderDFk(){
+  const ld=D.lastDate;
+  if(DFKS.m==='')DFKS.m=D.months[D.months.length-1];
+  if(!DFKS.w)DFKS.w=isoWeekKey(ld);
+  const mk=(box,list,cur,fn)=>{const e=$(box);e.innerHTML='';list.forEach(([v,tx])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=tx;b.setAttribute('aria-pressed',cur===v);b.onclick=()=>fn(v);e.appendChild(b)})};
+  mk('dfk_modeChips',[['m','Monthly'],['w','Weekly']],DFKS.mode,v=>{DFKS.mode=v;renderDFk()});
+  mk('dfk_metChips',[['q','Qty (cup)'],['g','Gross Sales'],['n','Net Sales']],DFKS.met,v=>{DFKS.met=v;renderDFk()});
+  mk('dfk_areaChips',[['all','Semua area'],['jkt',AREAS.jkt.name],['sby',AREAS.sby.name]],DFKS.area,v=>{DFKS.area=v;renderDFk()});
+  const sel=$('dfk_sel'),M=DFKS.mode==='m';
+  $('dfk_pl').textContent=M?'Bulan':'Minggu';
+  const opts=M?D.months.map(m=>[m,mlabel(m)]):WKS.map(k=>{const w=WK[k];return [k,'Minggu '+(+k.split('-W')[1])+' ('+dShort(w.a)+' s.d '+dShort(w.b)+')']});
+  sel.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+  sel.value=M?DFKS.m:DFKS.w;
+  sel.onchange=e=>{if(M)DFKS.m=e.target.value;else DFKS.w=e.target.value;renderDFk()};
+  const idx=opts.findIndex(o=>o[0]===sel.value);
+  $('dfk_prev').disabled=idx<=0;$('dfk_next').disabled=idx>=opts.length-1;
+  $('dfk_prev').onclick=()=>{const v=opts[idx-1][0];if(M)DFKS.m=v;else DFKS.w=v;renderDFk()};
+  $('dfk_next').onclick=()=>{const v=opts[idx+1][0];if(M)DFKS.m=v;else DFKS.w=v;renderDFk()};
+  let days=[];
+  if(M){const y=+DFKS.m.slice(0,4),mo=+DFKS.m.slice(5,7);for(let d=1;d<=dim(y,mo);d++)days.push(DFKS.m+'-'+String(d).padStart(2,'0'))}
+  else{const w=WK[DFKS.w];let d=new Date(w.a+'T00:00:00Z');const k=DFKS.w;
+    while(isoWeekKey(new Date(d.getTime()-864e5).toISOString().slice(0,10))===k)d=new Date(d.getTime()-864e5);
+    for(let i=0;i<7;i++){days.push(d.toISOString().slice(0,10));d=new Date(d.getTime()+864e5)}}
+  const di=days.map(d=>TD.indexOf(d)),futD=d=>d>ld;
+  const ix=DFKS.met==='q'?1:DFKS.met==='g'?0:8,isQ=DFKS.met==='q',ML={q:'Qty Better Cup (cup)',g:'Gross Sales (Rp ribu)',n:'Net Sales (Rp ribu)'}[DFKS.met];
+  const outs=DFKS.area==='all'?OUT.slice():OUT.filter(o=>AREAS[DFKS.area].o.includes(o));
+  const lbl=M?mlabel(DFKS.m):sel.options[sel.selectedIndex].text,ar=DFKS.area==='all'?'Semua area':AREAS[DFKS.area].name;
+  $('dfk_show').textContent=ML+', '+lbl+', '+ar;
+  $('dfk_note').textContent=(isQ?'Qty = jumlah cup Better Cup.':'Angka dalam Rp ribu (contoh 7.139 = Rp 7,1 jt).')+' Online = GrabFood, ShopeeFood, GoFood. Offline = Total − Online. % Online = Online ÷ Total. Data s.d '+dFull(ld)+'.';
+  const val=(o,i,ch)=>{if(i<0)return 0;const r=chRow(o,i,ch);return r?Math.abs(r[ix]||0):0};
+  const fr=v=>isQ?nf.format(v):nf.format(v/1000),pc=(a,b)=>b?(a/b*100).toFixed(1).replace('.',',')+'%':'-';
+  const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],dow=d=>new Date(d+'T00:00:00Z').getUTCDay(),weC=d=>{const w=dow(d);return w===0||w===6?'we':''};
+  const head='<thead><tr><th>Outlet</th><th>Channel</th>'+days.map(d=>`<th class="${weC(d)}">${+d.slice(8)}<small>${M?HR[dow(d)]:HR[dow(d)]+' '+MS[+d.slice(5,7)-1]}</small></th>`).join('')+'<th class="tt">Total</th><th>Rata2 / hari</th></tr></thead>';
+  const C={on:'#3b82f6',off:'#f59e0b',tot:'#10b981'};
+  const block=(name,get,cls)=>{
+    const on=di.map(i=>get(i,'on')),tot=di.map(i=>get(i,'all')),off=tot.map((t,k)=>t-on[k]);
+    const nd=days.filter((d,k)=>!futD(d)&&tot[k]>0).length;
+    const sOn=on.reduce((a,v)=>a+v,0),sT=tot.reduce((a,v)=>a+v,0),sOff=sT-sOn;
+    const line=(lab,vs,s,c,first)=>{const mx=Math.max(0,...vs);return `<tr class="${cls}${first?' fkg':''}">${first?`<td rowspan="4" class="fko"><b>${name}</b></td>`:''}<td class="fkc">${lab}</td>`+vs.map((v,k)=>futD(days[k])?`<td class="${weC(days[k])}"></td>`:!v?`<td class="z ${weC(days[k])}">-</td>`:`<td class="${weC(days[k])}" style="background:color-mix(in srgb,${c} ${Math.round((mx?v/mx:0)*38)}%,transparent)">${fr(v)}</td>`).join('')+`<td class="tt">${fr(s)}</td><td>${nd?fr(s/nd):'-'}</td></tr>`};
+    return line('Online',on,sOn,C.on,true)+line('Offline',off,sOff,C.off)+line('<b>Total</b>',tot,sT,C.tot)+
+      `<tr class="${cls} fkp"><td class="fkc"><i>% Online</i></td>`+days.map((d,k)=>`<td class="${weC(d)}">${futD(d)?'':tot[k]?'<i>'+pc(on[k],tot[k])+'</i>':'-'}</td>`).join('')+`<td class="tt"><b>${pc(sOn,sT)}</b></td><td></td></tr>`};
+  let body='';
+  outs.forEach(o=>{body+=block(o,(i,ch)=>val(o,i,ch),'')});
+  const grp=(nm,os)=>block(nm,(i,ch)=>os.reduce((a,o)=>a+val(o,i,ch),0),'fkt');
+  if(DFKS.area==='all'){body+=grp(AREAS.jkt.name,OUT.filter(o=>AREAS.jkt.o.includes(o)))+grp(AREAS.sby.name,OUT.filter(o=>AREAS.sby.o.includes(o)))+grp('TOTAL',OUT)}
+  else body+=grp('TOTAL '+AREAS[DFKS.area].name,outs);
+  $('dfk_wrap').innerHTML=`<section><h2>Daily Fluktuasi Online vs Offline · ${ML} · ${lbl} · ${ar}</h2><div class="tw"><table class="rkt fk${M?'':' wk'}">${head}<tbody>${body}</tbody></table></div></section>`;
 }
 
 /* ===== Halaman 30: Daily Analysis (Gross, Diskon, Net per outlet per hari) ===== */
@@ -5921,7 +5991,7 @@ function initExport(){
   const g=document.getElementById('ex_goto');if(g)g.onclick=()=>showPage(2);
 }
 period();buildPage1();initFilters();initTrend();initTraffic();initTabs();initDaily();initProduct();initWeekly();initBank();initOnline();initTarget();initAch();initTplan();initMon();initReport();initExport();initUpload();initSheet();showPage(1);
-let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(PAGE===1)renderPage1();else if(PAGE===3)renderTrend();else if(PAGE===4)renderTraffic();else if(PAGE===8)renderProduct();else if(PAGE===9)renderWeekly();else if(PAGE===10)renderBank();else if(PAGE===11)renderOnline();else if(PAGE===12)renderTarget();else if(PAGE===13)renderAch();else if(PAGE===14)renderTplan();else if(PAGE===15)renderMon();else if(PAGE===16)renderRk();else if(PAGE===17)renderRh();else if(PAGE===18)renderRb();else if(PAGE===19)renderAp();else if(PAGE===20)renderDsk();else if(PAGE===21)renderPush();else if(PAGE===22)renderMV('x');else if(PAGE===23)renderMV('i');else if(PAGE===26)renderMV('b');else if(PAGE===27)renderVC();else if(PAGE===28)renderAC();else if(PAGE===29)renderSC();else if(PAGE===31)renderFk();else if(PAGE===24)renderEst();else if(PAGE===25)renderSV();else{charts();qcharts();drawVar(outs());drawSplit(outs())}},120)});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(PAGE===1)renderPage1();else if(PAGE===3)renderTrend();else if(PAGE===4)renderTraffic();else if(PAGE===8)renderProduct();else if(PAGE===9)renderWeekly();else if(PAGE===10)renderBank();else if(PAGE===11)renderOnline();else if(PAGE===12)renderTarget();else if(PAGE===13)renderAch();else if(PAGE===14)renderTplan();else if(PAGE===15)renderMon();else if(PAGE===16)renderRk();else if(PAGE===17)renderRh();else if(PAGE===18)renderRb();else if(PAGE===19)renderAp();else if(PAGE===20)renderDsk();else if(PAGE===21)renderPush();else if(PAGE===22)renderMV('x');else if(PAGE===23)renderMV('i');else if(PAGE===26)renderMV('b');else if(PAGE===27)renderVC();else if(PAGE===28)renderAC();else if(PAGE===29)renderSC();else if(PAGE===31)renderFk();else if(PAGE===32)renderDFk();else if(PAGE===24)renderEst();else if(PAGE===25)renderSV();else{charts();qcharts();drawVar(outs());drawSplit(outs())}},120)});
 </script>
 </body>
 </html>
