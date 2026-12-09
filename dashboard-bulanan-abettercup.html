@@ -69,10 +69,7 @@ section{padding:34px 0 8px;border-top:1px solid var(--rule);scroll-margin-top:60
 .kpi5{grid-template-columns:repeat(6,1fr)}
 .kpi5 dt{min-height:2.7em;align-items:flex-start}
 .kpi5 dt i{margin-top:5px;flex:none}
-.kchn dt{min-height:0}
-.kchn .d{font-size:12.5px}
-@media (max-width:1100px){.kpi.kchn{grid-template-columns:repeat(3,1fr)}.kpi.kchn>div{border-bottom:1px solid var(--rule);padding-left:14px}}
-@media (max-width:600px){.kpi.kchn{grid-template-columns:repeat(2,1fr)}}
+.pdy th small{display:block;font-weight:400;color:var(--mute)}
 .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 36px}
 .qgrid>div{min-width:0}
 .qgrid .ch3{margin-bottom:0}
@@ -1353,11 +1350,13 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
       <div class="frow fend">
         <div class="fgrp"><span class="fl">Metrik</span><div class="chips" id="dfk_metChips" role="group" aria-label="Pilih metrik"></div></div>
         <div class="fgrp"><span class="fl">Area</span><div class="chips" id="dfk_areaChips" role="group" aria-label="Filter area"></div></div>
+      </div>
+      <div class="frow fend">
+        <div class="fgrp"><span class="fl">Penjualan</span><div class="chips" id="dfk_chChips" role="group" aria-label="Filter channel penjualan"></div></div>
         <div class="fgrp"><span class="fshow">Ditampilkan: <b id="dfk_show"></b></span></div>
       </div>
     </div>
     <p class="note" style="margin-top:16px" id="dfk_note"></p>
-    <section style="padding-bottom:0"><h3 class="ch3" id="dfk_kh">Ringkasan per channel</h3><dl class="kpi kpi5 kchn" id="dfk_kpi"></dl></section>
     <div id="dfk_wrap"></div>
   </div>
 
@@ -1434,7 +1433,6 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
       </div>
     </div>
     <div class="phead" id="rb_ph"></div>
-    <section style="padding-bottom:0"><h3 class="ch3" id="rb_kh">Ringkasan per channel</h3><dl class="kpi kpi5 kchn" id="rb_kpi"></dl></section>
     <div id="rb_wrap"></div>
   </div>
 
@@ -1446,6 +1444,16 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
       <div class="frow">
         <div class="fgrp"><span class="fl">Penjualan</span><div class="chips" id="mvx_chChips" role="group" aria-label="Filter online offline"></div></div>
         <div class="fgrp"><span class="fl">Area</span><div class="chips" id="mvx_areaChips" role="group" aria-label="Filter area"></div></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Metode Bayar</span><select id="mvx_paySel" aria-label="Pilih metode bayar"></select></div>
+        <div class="fgrp"><span class="fl">Tanggal</span>
+          <label>Dari <input type="date" id="mvx_d1" aria-label="Tanggal awal"></label>
+          <label>s.d <input type="date" id="mvx_d2" aria-label="Tanggal akhir"></label>
+          <button type="button" class="chip" id="mvx_dReset">Ikuti periode bulan</button></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Nilai Metode Bayar</span><div class="chips" id="mvx_payMet" role="group" aria-label="Pilih nilai untuk rekap metode bayar"></div></div>
       </div>
       <div class="frow fend">
         <div class="fgrp"><span class="fl">Periode</span>
@@ -1467,6 +1475,16 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
       <div class="frow">
         <div class="fgrp"><span class="fl">Penjualan</span><div class="chips" id="mvi_chChips" role="group" aria-label="Filter online offline"></div></div>
         <div class="fgrp"><span class="fl">Area</span><div class="chips" id="mvi_areaChips" role="group" aria-label="Filter area"></div></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Metode Bayar</span><select id="mvi_paySel" aria-label="Pilih metode bayar"></select></div>
+        <div class="fgrp"><span class="fl">Tanggal</span>
+          <label>Dari <input type="date" id="mvi_d1" aria-label="Tanggal awal"></label>
+          <label>s.d <input type="date" id="mvi_d2" aria-label="Tanggal akhir"></label>
+          <button type="button" class="chip" id="mvi_dReset">Ikuti periode bulan</button></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Nilai Metode Bayar</span><div class="chips" id="mvi_payMet" role="group" aria-label="Pilih nilai untuk rekap metode bayar"></div></div>
       </div>
       <div class="frow fend">
         <div class="fgrp"><span class="fl">Periode</span>
@@ -3540,21 +3558,8 @@ function renderFk(){
 }
 
 
-
-/* ===== Kartu ringkasan per channel (Offline, Online, GoFood, GrabFood, ShopeeFood, Tokopedia) ===== */
-const CHC=[['off','Offline','var(--off)'],['on','Online','var(--on)'],['go','GoFood','var(--c4)'],['gf','GrabFood','var(--net)'],['sf','ShopeeFood','var(--disc)'],['tp','Tokopedia','var(--c6)']];
-function chCards(V,o){ // V:{off,on,go,gf,sf,tp}; o:{isQ,unit,nd,net}
-  const tot=(V.off||0)+(V.on||0),f=v=>o.isQ?nf.format(Math.round(v)):cmp(v),f1=v=>o.isQ?(v<10?v.toLocaleString('id-ID',{maximumFractionDigits:1}):nf.format(Math.round(v))):cmp(v);
-  return CHC.map(([k,nm,col])=>{const v=V[k]||0,pf=!(k==='on'||k==='off');
-    const ln=[];
-    if(!v&&k==='tp')ln.push('Belum ada transaksi Tokopedia');
-    else{ln.push(`<b class="ct">${pct(v,tot)}</b> dari total`+(pf&&V.on?` · ${pct(v,V.on)} dari online`:''));
-      if(o.nd)ln.push('Rata-rata '+f1(v/o.nd)+(o.isQ?' '+o.unit.toLowerCase():'')+' / hari');
-      if(o.net)ln.push('Net Sales '+cmp(o.net[k]||0));}
-    return `<div><dt><i style="background:${col}"></i>${nm}</dt><dd><div class="v"${o.isQ?'':` title="${rp(v)}"`}>${f(v)}${o.isQ?`<span class="u">${o.unit}</span>`:''}</div>${ln.map(l=>`<div class="d">${l}</div>`).join('')}</dd></div>`}).join('')}
-
 /* ===== Halaman 32: Daily Fluktuasi Online vs Offline per outlet per tanggal ===== */
-const DFKS={mode:'m',m:'',w:'',met:'n',area:'all'};
+const DFKS={mode:'m',m:'',w:'',met:'n',area:'all',ch:'all'};
 function renderDFk(){
   const ld=D.lastDate;
   if(DFKS.m==='')DFKS.m=D.months[D.months.length-1];
@@ -3563,6 +3568,7 @@ function renderDFk(){
   mk('dfk_modeChips',[['m','Monthly'],['w','Weekly']],DFKS.mode,v=>{DFKS.mode=v;renderDFk()});
   mk('dfk_metChips',[['q','Qty (cup)'],['g','Gross Sales'],['n','Net Sales']],DFKS.met,v=>{DFKS.met=v;renderDFk()});
   mk('dfk_areaChips',[['all','Semua area'],['jkt',AREAS.jkt.name],['sby',AREAS.sby.name]],DFKS.area,v=>{DFKS.area=v;renderDFk()});
+  chChips2('dfk_chChips',DFKS.ch,v=>{DFKS.ch=v;renderDFk()});
   const sel=$('dfk_sel'),M=DFKS.mode==='m';
   $('dfk_pl').textContent=M?'Bulan':'Minggu';
   const opts=M?D.months.map(m=>[m,mlabel(m)]):WKS.map(k=>{const w=WK[k];return [k,'Minggu '+(+k.split('-W')[1])+' ('+dShort(w.a)+' s.d '+dShort(w.b)+')']});
@@ -3582,8 +3588,8 @@ function renderDFk(){
   const ix=DFKS.met==='q'?1:DFKS.met==='g'?0:8,isQ=DFKS.met==='q',ML={q:'Qty Better Cup (cup)',g:'Gross Sales (Rp ribu)',n:'Net Sales (Rp ribu)'}[DFKS.met];
   const outs=DFKS.area==='all'?OUT.slice():OUT.filter(o=>AREAS[DFKS.area].o.includes(o));
   const lbl=M?mlabel(DFKS.m):sel.options[sel.selectedIndex].text,ar=DFKS.area==='all'?'Semua area':AREAS[DFKS.area].name;
-  $('dfk_show').textContent=ML+', '+lbl+', '+ar;
-  $('dfk_note').textContent=(isQ?'Qty = jumlah cup Better Cup.':'Angka dalam Rp ribu (contoh 7.139 = Rp 7,1 jt).')+' Online = GrabFood, ShopeeFood, GoFood. Offline = Total − Online. % Online = Online ÷ Total. Data s.d '+dFull(ld)+'.';
+  $('dfk_show').textContent=ML+', '+lbl+', '+ar+chLbl(DFKS.ch);
+  $('dfk_note').textContent=(isQ?'Qty = jumlah cup Better Cup.':'Angka dalam Rp ribu (contoh 7.139 = Rp 7,1 jt).')+' Online = GrabFood, ShopeeFood, GoFood, Tokopedia. Offline = Total − Online. % Online = Online ÷ Total; bila satu channel dipilih, % dari Total = channel ÷ Total outlet. Data s.d '+dFull(ld)+'.';
   const val=(o,i,ch)=>{if(i<0)return 0;const r=chRow(o,i,ch);return r?Math.abs(r[ix]||0):0};
   const fr=v=>isQ?nf.format(v):nf.format(v/1000),pc=(a,b)=>b?(a/b*100).toFixed(1).replace('.',',')+'%':'-';
   const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],dow=d=>new Date(d+'T00:00:00Z').getUTCDay(),weC=d=>{const w=dow(d);return w===0||w===6?'we':''};
@@ -3594,6 +3600,10 @@ function renderDFk(){
     const nd=days.filter((d,k)=>!futD(d)&&tot[k]>0).length;
     const sOn=on.reduce((a,v)=>a+v,0),sT=tot.reduce((a,v)=>a+v,0),sOff=sT-sOn;
     const line=(lab,vs,s,c,first)=>{const mx=Math.max(0,...vs);return `<tr class="${cls}${first?' fkg':''}">${first?`<td rowspan="4" class="fko"><b>${name}</b></td>`:''}<td class="fkc">${lab}</td>`+vs.map((v,k)=>futD(days[k])?`<td class="${weC(days[k])}"></td>`:!v?`<td class="z ${weC(days[k])}">-</td>`:`<td class="${weC(days[k])}" style="background:color-mix(in srgb,${c} ${Math.round((mx?v/mx:0)*38)}%,transparent)">${fr(v)}</td>`).join('')+`<td class="tt">${fr(s)}</td><td>${nd?fr(s/nd):'-'}</td></tr>`};
+    if(DFKS.ch!=='all'){const CC={off:C.off,on:C.on,go:'#C97A0E',gf:'#0E7A6B',sf:'#D8901A',tp:'#B0356F'}[DFKS.ch],cv=di.map(i=>get(i,DFKS.ch)),sC=cv.reduce((a,v)=>a+v,0);
+      const mx=Math.max(0,...cv);
+      return `<tr class="${cls} fkg"><td rowspan="2" class="fko"><b>${name}</b></td><td class="fkc">${chName(DFKS.ch)}</td>`+cv.map((v,k)=>futD(days[k])?`<td class="${weC(days[k])}"></td>`:!v?`<td class="z ${weC(days[k])}">-</td>`:`<td class="${weC(days[k])}" style="background:color-mix(in srgb,${CC} ${Math.round((mx?v/mx:0)*38)}%,transparent)">${fr(v)}</td>`).join('')+`<td class="tt">${fr(sC)}</td><td>${nd?fr(sC/nd):'-'}</td></tr>`+
+        `<tr class="${cls} fkp"><td class="fkc"><i>% dari Total</i></td>`+days.map((d,k)=>`<td class="${weC(d)}">${futD(d)?'':tot[k]?'<i>'+pc(cv[k],tot[k])+'</i>':'-'}</td>`).join('')+`<td class="tt"><b>${pc(sC,sT)}</b></td><td></td></tr>`}
     return line('Online',on,sOn,C.on,true)+line('Offline',off,sOff,C.off)+line('<b>Total</b>',tot,sT,C.tot)+
       `<tr class="${cls} fkp"><td class="fkc"><i>% Online</i></td>`+days.map((d,k)=>`<td class="${weC(d)}">${futD(d)?'':tot[k]?'<i>'+pc(on[k],tot[k])+'</i>':'-'}</td>`).join('')+`<td class="tt"><b>${pc(sOn,sT)}</b></td><td></td></tr>`};
   let body='';
@@ -3601,11 +3611,7 @@ function renderDFk(){
   const grp=(nm,os)=>block(nm,(i,ch)=>os.reduce((a,o)=>a+val(o,i,ch),0),'fkt');
   if(DFKS.area==='all'){body+=grp(AREAS.jkt.name,OUT.filter(o=>AREAS.jkt.o.includes(o)))+grp(AREAS.sby.name,OUT.filter(o=>AREAS.sby.o.includes(o)))+grp('TOTAL',OUT)}
   else body+=grp('TOTAL '+AREAS[DFKS.area].name,outs);
-  {const V={},okD=days.map(d=>!futD(d));CHC.forEach(([k])=>{V[k]=0;di.forEach((i,j)=>{if(okD[j])outs.forEach(o=>V[k]+=val(o,i,k))})});
-    const ndK=di.filter((i,j)=>okD[j]&&outs.some(o=>val(o,i,'all')>0)).length;
-    $('dfk_kh').textContent='Ringkasan per channel · '+({q:'Qty Better Cup',g:'Gross Sales',n:'Net Sales'})[DFKS.met]+' · '+lbl+' · '+ar;
-    $('dfk_kpi').innerHTML=chCards(V,{isQ,unit:'Cup',nd:ndK})}
-  $('dfk_wrap').innerHTML=`<section><h2>Daily Fluktuasi Online vs Offline · ${ML} · ${lbl} · ${ar}</h2><div class="tw"><table class="rkt fk${M?'':' wk'}">${head}<tbody>${body}</tbody></table></div></section>`;
+  $('dfk_wrap').innerHTML=`<section><h2>Daily Fluktuasi ${DFKS.ch==='all'?'Online vs Offline':chName(DFKS.ch)} · ${ML} · ${lbl} · ${ar}</h2><div class="tw"><table class="rkt fk${M?'':' wk'}">${head}<tbody>${body}</tbody></table></div></section>`;
 }
 
 /* ===== Halaman 30: Daily Analysis (Gross, Diskon, Net per outlet per hari) ===== */
@@ -3712,7 +3718,7 @@ const RBS={area:'all',prod:'all',a:0,b:11,ch:'all'};
 function renderRb(){
   const {ly,cm}=ayCur(),ld=D.lastDate,Y=TGT.year;
   const mk=(box,list,cur,fn)=>{const e=$(box);e.innerHTML='';list.forEach(([v,tx])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=tx;b.setAttribute('aria-pressed',cur===v);b.onclick=()=>fn(v);e.appendChild(b)})};
-  chChips('rb_chChips',RBS.ch,v=>{RBS.ch=v;renderRb()});
+  chChips2('rb_chChips',RBS.ch,v=>{RBS.ch=v;renderRb()});
   prodChips('rb_prodChips',RBS,renderRb);
   mk('rb_areaChips',[['all','Semua area'],['jkt',AREAS.jkt.name],['sby',AREAS.sby.name]],RBS.area,v=>{RBS.area=v;renderRb()});
   const opt=MN.map((n,i)=>`<option value="${i}">${n} ${Y}</option>`).join('');
@@ -3750,12 +3756,6 @@ function renderRb(){
       bdet=`<section><h2>Rincian Bundling per paket per bulan, ${lbl}</h2><div class="tw"><table class="rkt rkb mo"><thead><tr><th>Paket bundling</th>${months.map(m=>`<th>${MS[m]}</th>`).join('')}<th class="tt">Total paket</th><th>Net Sales</th></tr></thead><tbody>`+
         ids.map(n=>{gq+=tot[n][0];gn+=tot[n][1];return `<tr><td>${B.n[n]}</td>${months.map((m,k)=>{const x=T[n][k];ct[k]+=x;return fut(m)?'<td></td>':`<td class="${x?'':'z'}">${x?nf.format(x):'-'}</td>`}).join('')}<td class="tt">${nf.format(tot[n][0])}</td><td>${nf.format(tot[n][1])}</td></tr>`}).join('')+
         `</tbody><tfoot><tr><td>Total</td>${months.map((m,k)=>`<td>${fut(m)?'':nf.format(ct[k])}</td>`).join('')}<td class="tt">${nf.format(gq)}</td><td>${nf.format(gn)}</td></tr></tfoot></table></div></section>`}}
-  {const pr=RKP.find(p=>prodHas(RBS,p[0])&&p[3]>=0)||RKP[0],ix=pr[3],V={},NV={},dset=new Set();
-    CHC.forEach(([k])=>{V[k]=0;NV[k]=0});
-    mDays.forEach((arr,mi)=>{if(fut(months[mi]))return;arr.forEach(i=>outs.forEach(o=>{const ra=chRow(o,i,'all');if(isTx(ra))dset.add(i);
-      CHC.forEach(([k])=>{const r=chRow(o,i,k);if(r){V[k]+=r[ix]||0;NV[k]+=r[8]||0}})}))});
-    $('rb_kh').textContent='Ringkasan per channel · '+pr[1]+' ('+pr[2]+') · '+lbl+' · '+ar+(RBS.ch==='all'?'':' (kartu menampilkan semua channel)');
-    $('rb_kpi').innerHTML=chCards(V,{isQ:true,unit:pr[2],nd:dset.size,net:NV})}
   $('rb_wrap').innerHTML=RKP.filter(p=>prodHas(RBS,p[0])).map(build).join('')+bdet;
   $('rb_pdf').onclick=()=>{
     const pr=prodLbl(RBS);
@@ -3784,7 +3784,7 @@ function mvTable(o){ // {title,outs,cols:[{h,mk,fut}],ch,fn,color,areaKey}
 }
 
 /* ===== Halaman 22/23: Monthly Value Exc Tax / Inc Tax ===== */
-const MVS={x:{area:'all',a:0,b:11,ch:'all',prod:'all'},i:{area:'all',a:0,b:11,ch:'all',prod:'all'},b:{area:'all',a:0,b:11,ch:'all',prod:'all'}};
+const MVS={x:{area:'all',a:0,b:11,ch:'all',prod:'all',pay:'all',pm:'net',d1:'',d2:''},i:{area:'all',a:0,b:11,ch:'all',prod:'all',pay:'all',pm:'net',d1:'',d2:''},b:{area:'all',a:0,b:11,ch:'all',prod:'all'}};
 /* agregat per produk (dihitung dari database transaksi), bentuknya sama dengan D.m dan D.days */
 let MVSRC=null;const MVPC={src:null,c:{}};
 function mvProdSrc(sel){
@@ -3850,6 +3850,70 @@ function mvPctTable(o){
   const foot=`<tfoot><tr><td>Total</td>`+cols.map((c,k)=>`<td>${c.fut||!cg[k]?'':p1(pc(cd[k],cg[k]))}</td>`).join('')+`<td class="tt">${p1(pc(GD,GG))}</td><td></td><td></td></tr></tfoot>`;
   return `<section><h2>${title}</h2><p class="note" style="margin:0 0 8px">${note}</p><div class="tw"><table class="rkt mo"><thead><tr><th>Outlet</th>${cols.map(c=>`<th>${c.h}</th>`).join('')}<th class="tt">Total periode</th><th>Tertinggi</th><th>Terendah</th></tr></thead><tbody>${body}</tbody>${foot}</table></div></section>`;
 }
+
+/* ===== Rekap per Metode Bayar (Monthly Value Exc/Inc Tax) ===== */
+const MVPAY={src:null,c:{}};
+const payNorm=p=>{p=String(p||'').trim();const k=pfKey(p);return k?PFN[k]:(p||'Other')};
+function mvPaySrc(prod){ // agregat per tanggal: R[YYYY-MM-DD][outlet][metode]
+  const X=DBC;if(!X)return null;
+  if(MVPAY.src!==X){MVPAY.src=X;MVPAY.c={}}
+  const key=prod==='all'?'all':prod.slice().sort().join(',');if(MVPAY.c[key])return MVPAY.c[key];
+  const PKS=['qc','ql','qp','qm','qt','qb'],want=prod==='all'?null:new Set(prod);
+  const mk=X.maps.map(mp=>{if(mp.c==='Bundle_Package')return 'bd';const j=mp.m.findIndex(v=>v>0);return j>=0?PKS[j]:null});
+  const pn=X.pl.map(payNorm),pk=X.pl.map(pfKey);
+  const R={},B=new Map();
+  for(let i=0;i<X.d.length;i++){
+    if(want&&!want.has(mk[X.mp[i]]))continue;
+    const ds=X.dates[X.d[i]],o=X.outlets[X.o[i]],p=pn[X.p[i]];
+    const a=R[ds]||(R[ds]={}),b=a[o]||(a[o]={}),r=b[p]||(b[p]={g:0,dc:0,rf:0,nt:0,tx:0,b:0,k:pk[X.p[i]]});
+    r.g+=X.g[i];r.dc+=X.dc[i];r.rf+=X.rf[i];r.nt+=X.nt[i];r.tx+=X.tx[i];
+    if(X.e[i]===0){const bk=ds+'\u0000'+o+'\u0000'+p;let st=B.get(bk);if(!st)B.set(bk,st=new Set());st.add(X.r[i])}
+  }
+  B.forEach((st,bk)=>{const [ds,o,p]=bk.split('\u0000');R[ds][o][p].b=st.size});
+  return MVPAY.c[key]=R;
+}
+function mvPaySection(k,S,ctx){
+  const P=MVDEF[k].pre,re=()=>renderMV(k),inc=k==='i',Y=TGT.year,ld=D.lastDate;
+  const R=mvPaySrc(S.prod);if(!R)return '<section><div class="empty">Menyiapkan data metode bayar…</div></section>';
+  const {outs}=ctx,chOK=c=>S.ch==='all'?true:S.ch==='on'?c!=null:S.ch==='off'?c==null:c===S.ch;
+  // rentang tanggal: default mengikuti Periode bulan
+  const pad=n=>String(n).padStart(2,'0'),mEnd=m=>Y+'-'+pad(m+1)+'-'+pad(dim(Y,m+1));
+  let d1=S.d1||(Y+'-'+pad(S.a+1)+'-01'),d2=S.d2||mEnd(S.b);if(d2>ld&&!S.d2)d2=ld;if(d1>d2){const t=d1;d1=d2;d2=t}
+  const i1=$(P+'_d1'),i2=$(P+'_d2');i1.value=d1;i2.value=d2;i1.max=i2.max=ld;
+  i1.onchange=e=>{S.d1=e.target.value;if(!S.d2)S.d2=d2;re()};i2.onchange=e=>{S.d2=e.target.value;if(!S.d1)S.d1=d1;re()};
+  $(P+'_dReset').onclick=()=>{S.d1='';S.d2='';re()};$(P+'_dReset').setAttribute('aria-pressed',!S.d1&&!S.d2);
+  const dates=[];{let d=new Date(d1+'T00:00:00Z');const e=new Date(d2+'T00:00:00Z');while(d<=e){dates.push(d.toISOString().slice(0,10));d=new Date(d.getTime()+864e5)}}
+  const daily=dates.length<=31,fut=ds=>ds>ld;
+  const cols=daily?dates.map(ds=>({h:+ds.slice(8)+'<small>'+MS[+ds.slice(5,7)-1]+'</small>',ds:[ds],fut:fut(ds)})):
+    (()=>{const g=[];dates.forEach(ds=>{const m=ds.slice(0,7);let c=g[g.length-1];if(!c||c.m!==m){c={m,h:MS[+m.slice(5,7)-1]+(m.slice(0,4)!==String(Y)?' '+m.slice(2,4):''),ds:[],fut:true};g.push(c)}c.ds.push(ds);if(!fut(ds))c.fut=false});return g})();
+  const MET=[['gross',inc?'Gross Sales (Inc Tax)':'Gross Sales'],['net',inc?'Net Sales (Inc Tax)':'Net Sales'],['disc','Disc'],['bill','Bill Transaction']];
+  const fv=r=>S.pm==='gross'?r.g-r.rf+(inc?r.tx:0):S.pm==='net'?r.nt+(inc?r.tx:0):S.pm==='disc'?r.dc:r.b;
+  const byP={},byO={};
+  cols.forEach((c,ci)=>c.ds.forEach(ds=>{const mm=R[ds]||{};outs.forEach(o=>{const pp=mm[o]||{};for(const p in pp){const r=pp[p];if(!chOK(r.k))continue;
+    const v=fv(r);(byP[p]||(byP[p]=cols.map(()=>0)))[ci]+=v;const bo=byO[o]||(byO[o]={});(bo[p]||(bo[p]=cols.map(()=>0)))[ci]+=v}})}));
+  const sum=a=>a.reduce((x,y)=>x+y,0),all=Object.keys(byP).sort((a,b)=>sum(byP[b])-sum(byP[a]));
+  // dropdown metode bayar
+  const sel=$(P+'_paySel');if(S.pay!=='all'&&!all.includes(S.pay))all.push(S.pay);
+  sel.innerHTML='<option value="all">Semua metode</option>'+all.map(p=>`<option value="${p.replace(/"/g,'&quot;')}">${p}</option>`).join('');
+  sel.value=S.pay;sel.onchange=e=>{S.pay=e.target.value;re()};
+  const m=$(P+'_payMet');m.innerHTML='';MET.forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',S.pm===v);b.onclick=()=>{S.pm=v;re()};m.appendChild(b)});
+  const show=S.pay==='all'?all:[S.pay],isB=S.pm==='bill',ML=MET.find(x=>x[0]===S.pm)[1]+(isB?'':' (Rp)');
+  const gT=sum(all.map(p=>sum(byP[p]||[]))),tot=cols.map(()=>0);let TT=0;
+  const cell=(v,mx,col,f)=>f?'<td></td>':!v?'<td class="z">-</td>':`<td style="background:color-mix(in srgb,${col} ${Math.round((mx>0?Math.min(1,Math.max(0,v)/mx):0)*38)}%,transparent)">${nf.format(v)}</td>`;
+  const dLbl=dShort(d1)+' s.d '+dShort(d2)+' '+d2.slice(0,4),pl=S.pay==='all'?'Semua metode':S.pay;
+  const nd=dates.filter(ds=>!fut(ds)).length;
+  let body='';show.forEach(p=>{const q=byP[p]||cols.map(()=>0),mx=Math.max(0,...q),t=sum(q);q.forEach((x,i)=>tot[i]+=x);TT+=t;
+    body+=`<tr><td>${p}</td>`+q.map((v,i)=>cell(v,mx,'var(--c2)',cols[i].fut)).join('')+`<td class="tt">${nf.format(t)}</td><td>${nd?nf.format(t/nd):'-'}</td><td>${gT?pct(t,gT):'-'}</td></tr>`});
+  const foot=`<tfoot><tr><td>Total ${S.pay==='all'?'semua metode':S.pay}</td>`+cols.map((c,i)=>`<td>${c.fut?'':nf.format(tot[i])}</td>`).join('')+`<td class="tt">${nf.format(TT)}</td><td>${nd?nf.format(TT/nd):'-'}</td><td>${gT?pct(TT,gT):'-'}</td></tr></tfoot>`;
+  const tcls='rkt mo'+(daily?' pdy':'');
+  let h=`<section><h2>Rekap ${ML} per Metode Bayar · ${pl} · ${dLbl}${chLbl(S.ch)}</h2><p class="note" style="margin:0 0 8px">Pilih metode bayar dan rentang tanggal di filter atas (tombol <b>Ikuti periode bulan</b> mengembalikan tanggal ke Periode bulan). Rentang ≤ 31 hari ditampilkan per tanggal, lebih dari itu per bulan. Rata2/hari = total ÷ ${nd} hari dalam rentang. Kontribusi = nilai metode ÷ total semua metode pada filter yang sama.</p><div class="tw"><table class="${tcls}"><thead><tr><th>Metode Bayar</th>${cols.map(c=>`<th>${c.h}</th>`).join('')}<th class="tt">Total</th><th>Rata2 / hari</th><th>Kontribusi</th></tr></thead><tbody>${body}</tbody>${foot}</table></div></section>`;
+  const ot=cols.map(()=>0);let OT=0,ob='';
+  outs.forEach(o=>{const q=cols.map((c,i)=>show.reduce((a,p)=>a+((byO[o]||{})[p]?byO[o][p][i]:0),0)),mx=Math.max(0,...q),t=sum(q);q.forEach((x,i)=>ot[i]+=x);OT+=t;
+    ob+=`<tr><td>${o}</td>`+q.map((v,i)=>cell(v,mx,'var(--net)',cols[i].fut)).join('')+`<td class="tt">${nf.format(t)}</td><td>${nd?nf.format(t/nd):'-'}</td></tr>`});
+  h+=`<section><h2>Rekap ${ML} per Outlet · ${pl} · ${dLbl}${chLbl(S.ch)}</h2><div class="tw"><table class="${tcls}"><thead><tr><th>Outlet</th>${cols.map(c=>`<th>${c.h}</th>`).join('')}<th class="tt">Total</th><th>Rata2 / hari</th></tr></thead><tbody>${ob}</tbody><tfoot><tr><td>Total</td>${cols.map((c,i)=>`<td>${c.fut?'':nf.format(ot[i])}</td>`).join('')}<td class="tt">${nf.format(OT)}</td><td>${nd?nf.format(OT/nd):'-'}</td></tr></tfoot></table></div></section>`;
+  return h;
+}
+
 function renderMV(k){
   const S=MVS[k],F=MVDEF[k],P=F.pre,{ly,cm}=ayCur(),ld=D.lastDate,Y=TGT.year,re=()=>renderMV(k);
   const mk=(box,list,cur,fn)=>{const e=$(box);e.innerHTML='';list.forEach(([v,tx])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=tx;b.setAttribute('aria-pressed',cur===v);b.onclick=()=>fn(v);e.appendChild(b)})};
@@ -3874,6 +3938,10 @@ function renderMV(k){
       (F.build?F.build({lbl:lbl+pc,outs,cols,ch:S.ch,areaKey:S.area}):F.items.map(([nm,fn,col])=>mvTable({title:'Rekap '+nm+' (Rp) per bulan, '+lbl+pc,outs,cols,ch:S.ch,fn,color:col,areaKey:S.area})).join('')+
         (F.pct?mvPctTable({title:'Rekap % Disc dari '+F.pct.gl+' per bulan, '+lbl+pc,outs,cols,ch:S.ch,gfn:F.pct.g,note:'% = Disc ÷ '+F.pct.gl+' outlet pada bulan itu. Total periode = total Disc ÷ total '+F.pct.gl+'. Warna makin merah = diskon makin besar (penuh di ≥30%). Dalam kurung = bulan.'}):''));
   }finally{MVSRC=null}
+  if(k==='x'||k==='i'){
+    if(!DBC){$(P+'_wrap').insertAdjacentHTML('beforeend','<section><div class="empty">Menyiapkan data metode bayar…</div></section>');loadDb().then(re).catch(e=>{});}
+    else $(P+'_wrap').insertAdjacentHTML('beforeend',mvPaySection(k,S,{outs}));
+  }
   $(P+'_pdf').onclick=()=>{
     $(P+'_ph').innerHTML='<b>'+F.name+' a better cup</b> · '+lbl+' · '+ar+chLbl(S.ch)+' · '+pl+'<br><small>Data s.d '+dLong(ld)+'. Dicetak '+new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})+'</small>';
     const t=document.title;document.title=F.name+' - '+Y+' '+MS[S.a]+'-'+MS[S.b]+' - '+ar+(S.prod==='all'?'':' - '+pl);
@@ -4614,6 +4682,8 @@ const prodHas=(st,k)=>st.prod==='all'||st.prod.includes(k);
 const prodLbl=st=>st.prod==='all'?'Semua produk':RKP.filter(p=>st.prod.includes(p[0])).map(p=>p[1]).join(', ');
 /* ===== Helper filter Online/Offline ===== */
 const CHL=[['all','Semua'],['off','Offline'],['on','Online'],['gf','GrabFood'],['go','GoFood'],['sf','ShopeeFood']];
+const CHL2=[['all','Semua'],['off','Offline'],['on','Online'],['go','GoFood'],['gf','GrabFood'],['sf','ShopeeFood'],['tp','Tokopedia']];
+function chChips2(id,cur,fn){const e=$(id);if(!e)return;e.innerHTML='';CHL2.forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',cur===v);b.onclick=()=>fn(v);e.appendChild(b)})}
 const chLbl=ch=>ch==='all'?'':', '+chName(ch);
 let DPC=null,DPCsrc=null;function dPf(k,o,i){if(DPCsrc!==D.daily){DPCsrc=D.daily;DPC={}}const kk=k+'|'+o;let m=DPC[kk];if(!m){m=new Map();((D.daily.pf&&D.daily.pf[k]&&D.daily.pf[k][o])||[]).forEach(r=>m.set(r[0],r.slice(1)));DPC[kk]=m}return m.get(i)||null}
 function chChips(id,cur,fn){const e=$(id);if(!e)return;e.innerHTML='';CHL.forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',cur===v);b.onclick=()=>fn(v);e.appendChild(b)})}
