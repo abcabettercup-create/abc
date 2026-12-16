@@ -1755,8 +1755,8 @@ let ld=new Date(D.lastDate+'T00:00:00');
 const dim=(y,m)=>new Date(y,m,0).getDate();
 const partialMo=(mo)=>mo===last && ld.getDate()<dim(ld.getFullYear(),ld.getMonth()+1);
 const S={from:last,to:last,wk:'',outlet:'all',ch:'all',area:'all',preset:''};
-const AREAS={jkt:{name:'Jakarta (Jabotabek)',o:['Tebet','UNTAR','Kelapa Dua']},sby:{name:'Surabaya',o:['Tunjungan','Petra University','Mulyosari']}};
-const ORDER=['Tebet','UNTAR','Kelapa Dua','Tunjungan','Petra University','Mulyosari'];
+const AREAS={jkt:{name:'Jakarta (Jabotabek)',o:['Tebet','UNTAR','Kelapa Dua','Pondok Bambu']},sby:{name:'Surabaya',o:['Tunjungan','Petra University','Mulyosari']}};
+const ORDER=['Tebet','UNTAR','Kelapa Dua','Pondok Bambu','Tunjungan','Petra University','Mulyosari'];
 let OUT=ORDER.filter(o=>D.outlets.includes(o)).concat(D.outlets.filter(o=>!ORDER.includes(o)));
 const areaOuts=()=>S.area==='all'?OUT:OUT.filter(o=>AREAS[S.area].o.includes(o));
 const arl=()=>S.area==='all'?'':', '+AREAS[S.area].name;
@@ -2232,7 +2232,7 @@ function rumusSheet(){
     [],Hd('Online dan Offline'),
     L('Online = metode pembayaran GrabFood, ShopeeFood, GoFood. Metode pembayaran lain = Offline.'),
     [],Hd('Area'),
-    L('Jakarta (Jabotabek): Tebet, UNTAR, Kelapa Dua. Surabaya: Tunjungan, Petra University, Mulyosari.'),
+    L('Jakarta (Jabotabek): Tebet, UNTAR, Kelapa Dua, Pondok Bambu. Surabaya: Tunjungan, Petra University, Mulyosari.'),
     [],Hd('Week'),
     L('Week mengikuti kalender ISO 8601 (Senin sampai Minggu). Week yang melewati pergantian bulan dihitung utuh.'),
     [],Hd('Jumlah Quantity'),
@@ -5771,7 +5771,7 @@ function initUpload(){
 
 /* ================= Sinkron dengan Google Sheets ================= */
 /* ---- nama outlet: samakan dengan nama di dashboard ---- */
-const OUTLET_ALIAS={'tebet':'Tebet','untar':'UNTAR','kelapa dua':'Kelapa Dua','kelapa da':'Kelapa Dua','tunjungan':'Tunjungan','mulyosari':'Mulyosari','petra university':'Petra University','petra':'Petra University'};
+const OUTLET_ALIAS={'tebet':'Tebet','untar':'UNTAR','kelapa dua':'Kelapa Dua','kelapa da':'Kelapa Dua','tunjungan':'Tunjungan','mulyosari':'Mulyosari','petra university':'Petra University','petra':'Petra University','pondok bambu':'Pondok Bambu','duren sawit':'Pondok Bambu'};
 function canonOutlet(v){
   const s=String(v==null?'':v).replace(/a\s*better\s*cup/ig,' ').split(/\s+/).filter(Boolean).join(' ');
   if(!s)return 'Tanpa Outlet';
