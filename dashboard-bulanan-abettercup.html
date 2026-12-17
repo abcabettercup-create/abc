@@ -1380,7 +1380,7 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
         <div class="fgrp"><span class="fshow">Ditampilkan: <b id="ah_show"></b></span></div>
       </div>
     </div>
-    <p class="note" style="margin-top:16px" id="ah_note">Angka per jam transaksi (jam 9 AM = 09.00–09.59). Qty = jumlah item terjual (All Item tanpa plastic bag; angka minus = refund); Bill = jumlah transaksi yang memuat item terpilih; Net Sales dalam Rp ribu. Sel kosong = tidak ada penjualan.</p>
+    
     <div id="ah_wrap"></div>
   </div>
   <div id="page17" role="tabpanel" aria-labelledby="tab17" hidden="">
@@ -2975,7 +2975,15 @@ function renderAH(){
       const b_=v&&pk[o]===h;return v?`<td style="text-align:right;${bg(v,mx,'#3b82f6')}">${b_?'<b>':''}${fmt(v)}${b_?'</b>':''}</td>`:'<td></td>'}).join('')+'</tr>'});
   html+='</tbody><tfoot><tr><td><b>TTL</b></td>'+DC.map((d,k)=>`<td style="text-align:right;${d.t?sep:''}"><b>${dT[k]?fmt(dT[k]):''}</b></td>`).join('')+'</tr>';
   html+='<tr><td>% Contr</td>'+DC.map((d,k)=>`<td style="text-align:right;${d.t?sep:''}">${grand&&dT[k]?(dT[k]/grand*100).toFixed(1).replace('.',',')+'%':''}</td>`).join('')+'</tr></tfoot></table></div>';
-  html+='<p class="note">JAKARTA = Tebet + UNTAR + Depok (Kelapa Dua) + Pondok Bambu · SURABAYA = Tunjungan + Petra + Mulyosari · ALL AREA = semua outlet. Angka tebal di kolom outlet = jam tersibuk outlet tsb. % Contr = kontribusi terhadap total area yang ditampilkan.</p></section>';
+  {const fT=new Map();for(const i of rows){const o=X.o[i],t=X.t[i];const r=fT.get(o);if(!r)fT.set(o,[t,t]);else{if(t<r[0])r[0]=t;if(t>r[1])r[1]=t}}
+   const hm=t=>String(Math.floor(t/3600)).padStart(2,'0')+':'+String(Math.floor(t%3600/60)).padStart(2,'0');
+   const NMO={'Kelapa Dua':'Depok','Petra University':'Petra'};
+   const ordO=['Tebet','UNTAR','Kelapa Dua','Pondok Bambu','Tunjungan','Petra University','Mulyosari'].filter(o=>AHS.area==='all'||AREAS[AHS.area].o.includes(o));
+   html+='<h3 style="margin:18px 0 6px;font-size:14px">Jam transaksi pertama & terakhir (input sistem) · '+hari+', '+dShort(AHS.date)+'</h3>';
+   const tb=(lab,os)=>`<table class="rkt" style="width:auto;min-width:300px;font-size:12.5px"><thead><tr><th>${lab}</th><th style="text-align:center">Awal</th><th style="text-align:center">Akhir</th></tr></thead><tbody>`+
+     os.map(o=>{const k=X.outlets.indexOf(o),r=k>=0?fT.get(k):null;return `<tr><td style="padding:4px 10px"><b>${NMO[o]||o}</b></td><td style="text-align:center;padding:4px 10px">${r?hm(r[0]):'–'}</td><td style="text-align:center;padding:4px 10px">${r?hm(r[1]):'–'}</td></tr>`}).join('')+'</tbody></table>';
+   const gJ=ordO.filter(o=>AREAS.jkt.o.includes(o)),gS=ordO.filter(o=>AREAS.sby.o.includes(o));
+   html+='<div style="display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-start">'+(gJ.length?tb('Jakarta',gJ):'')+(gS.length?tb('Surabaya',gS):'')+'</div></section>';}
   W.innerHTML=html;
 }
 /* ===== Halaman 9: Weekly ===== */
