@@ -6186,6 +6186,8 @@ async function gSync(auto){
     await new Promise(r=>setTimeout(r,20));
     const pm=UP.mode;UP.mode=GS.mode;uPrepare();UP.mode=pm;
     if(!UP.recs||!UP.recs.length)throw new Error('tidak ada baris yang bisa dibaca dari sheet. Periksa kolom Tanggal dan Items.');
+    const sc=new Map();for(const x of UP.recs)sc.set(x.date,(sc.get(x.date)||0)+1);
+    const sLast=[...sc.keys()].sort().slice(-3).reverse().map(d=>d+' ('+nf.format(sc.get(d))+' baris)').join(', ');
     const r=await gApplyRecs(GS.mode,auto);
     gIDB.set('lastSync',{at:Date.now(),x:DBC});
     uEl('u_detail').hidden=true;
@@ -6195,7 +6197,7 @@ async function gSync(auto){
       (r.newItems?'<br>'+r.newItems+' item baru dipetakan otomatis ke kelompok Quantity. Periksa di daftar Item baru bila perlu.':'')+
       (()=>{const p=[...(UP.omap||new Map())].filter(([x,y])=>x!==y);return p.length?'<br>Nama outlet dirapikan: '+p.map(([x,y])=>'<i>'+x+'</i> menjadi <b>'+y+'</b>').join('; ')+'.':''})()+
       (()=>{const n=[...new Set(UP.recs.map(r=>r.o))].filter(o=>!AREAS.jkt.o.includes(o)&&!AREAS.sby.o.includes(o));return n.length?'<br><b style="color:var(--bad)">Perhatian:</b> outlet '+n.join(', ')+' belum ada di daftar area Jakarta atau Surabaya, jadi belum masuk filter area.':''})()+
-      '<br>Format angka terdeteksi: '+(ns==='comma'?'koma sebagai desimal':'titik sebagai desimal')+', urutan tanggal: '+(ds==='month'?'bulan-hari':'hari-bulan')+'.');
+      '<br>Tanggal terakhir yang ada di sheet: <b>'+sLast+'</b>. Cara gabung: <b>'+({replace:'Ikuti isi sheet',full:'Ganti seluruh data',append:'Tambah saja'}[GS.mode])+'</b>.'+'<br>Format angka terdeteksi: '+(ns==='comma'?'koma sebagai desimal':'titik sebagai desimal')+', urutan tanggal: '+(ds==='month'?'bulan-hari':'hari-bulan')+'.');
   }catch(err){
     gHead('Sumber data: '+(GS.cacheMsg||'data tersimpan di berkas ini')+'. Sinkron Google Sheets gagal: '+err.message,false);
     gStat('<b style="color:var(--bad)">Sinkron gagal:</b> '+err.message+'<br>Dashboard tetap memakai data yang tersimpan.');
