@@ -320,7 +320,11 @@ tr.psp{display:none}
   body.pr-rekap .wrap{max-width:none;padding:0}
   body.pr-rekap .phead{display:block;font-size:11px;margin:0 0 6px;line-height:1.4}
   body.pr-rekap #page30 .fpanel,body.pr-rekap #page30>.note{display:none!important}
-  body.pr-rekap #page33 .fpanel,body.pr-rekap #page34 .fpanel{display:none!important}
+  body.pr-rekap #page33 .fpanel,body.pr-rekap #page34 .fpanel,body.pr-rekap #page35 .fpanel{display:none!important}
+  body.pr-rekap #page35 section{padding:0;border:0}
+  body.pr-rekap #page35 h2{font-size:12px;margin:0 0 3px;padding-left:6px}
+  body.pr-rekap #page35 .rkt td,body.pr-rekap #page35 .rkt th{font-size:7.5px!important;padding:2px 2px}
+  body.pr-rekap #page35 .rkt{width:100%!important}
   body.pr-rekap #page34 section{padding:0;border:0}
   body.pr-rekap #page34 h2{font-size:12px;margin:0 0 3px;padding-left:6px}
   body.pr-rekap #page34 .rkt td,body.pr-rekap #page34 .rkt th{font-size:8px!important;padding:2px 2px}
@@ -545,6 +549,7 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
     <button type="button" class="tab" role="tab" id="tab32" data-p="32" aria-controls="page32" aria-selected="false" tabindex="-1">Daily Fluktuasi</button>
     <button type="button" class="tab" role="tab" id="tab33" data-p="33" aria-controls="page33" aria-selected="false" tabindex="-1">Analisa Per Jam</button>
     <button type="button" class="tab" role="tab" id="tab34" data-p="34" aria-controls="page34" aria-selected="false" tabindex="-1">Per Jam / Outlet</button>
+    <button type="button" class="tab" role="tab" id="tab35" data-p="35" aria-controls="page35" aria-selected="false" tabindex="-1">Analisa Per Jam Online</button>
     <button type="button" class="tab" role="tab" id="tab18" data-p="18" aria-controls="page18" aria-selected="false" tabindex="-1">Monthly Prod</button>
     <button type="button" class="tab" role="tab" id="tab26" data-p="26" aria-controls="page26" aria-selected="false" tabindex="-1">Monthly Bill Trans</button>
     <button type="button" class="tab" role="tab" id="tab22" data-p="22" aria-controls="page22" aria-selected="false" tabindex="-1">Monthly Value (Exc Tax)</button>
@@ -1419,6 +1424,27 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
     </div>
     <div class="phead" id="pj_ph"></div>
     <div id="pj_wrap"></div>
+  </div>
+  <div id="page35" role="tabpanel" aria-labelledby="tab35" hidden="">
+    <div class="fpanel" role="group" aria-label="Filter Analisa Per Jam Online">
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Tanggal</span><input type="date" id="ao_date" aria-label="Pilih tanggal">
+          <button type="button" class="chip" id="ao_prev" aria-label="Hari sebelumnya">‹</button><button type="button" class="chip" id="ao_next" aria-label="Hari berikutnya">›</button>
+          <button type="button" class="chip" id="ao_last">Hari terakhir</button></div>
+        <div class="fgrp"><span class="fl">Item</span><select id="ao_item" aria-label="Pilih item" style="max-width:320px"></select></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Produk</span><div class="chips" id="ao_prodChips" role="group" aria-label="Filter produk"></div></div>
+        <div class="fgrp"><span class="fl">Area</span><div class="chips" id="ao_areaChips" role="group" aria-label="Filter area"></div></div>
+      </div>
+      <div class="frow fend">
+        <div class="fgrp"><span class="fl">Metrik</span><div class="chips" id="ao_metChips" role="group" aria-label="Pilih metrik"></div></div>
+        <div class="fgrp"><span class="fshow">Ditampilkan: <b id="ao_show"></b></span>
+          <button type="button" class="chip exp" id="ao_pdf">Export PDF</button></div>
+      </div>
+    </div>
+    <div class="phead" id="ao_ph"></div>
+    <div id="ao_wrap"></div>
   </div>
   <div id="page17" role="tabpanel" aria-labelledby="tab17" hidden="">
     <div class="fpanel" role="group" aria-label="Filter rekap per hari">
@@ -2906,16 +2932,16 @@ function renderPage1(){
   }finally{PFX='';Object.assign(S,saved)}
 }
 function showPage(n){
-  PAGE=n;document.body.dataset.pg=n;$('page1').hidden=n!==1;$('page2').hidden=n!==2;$('page3').hidden=n!==3;$('page4').hidden=n!==4;$('page5').hidden=n!==5;$('page6').hidden=n!==6;$('page7').hidden=n!==7;$('page8').hidden=n!==8;$('page9').hidden=n!==9;$('page10').hidden=n!==10;$('page11').hidden=n!==11;$('page12').hidden=n!==12;$('page13').hidden=n!==13;$('page14').hidden=n!==14;$('page15').hidden=n!==15;$('page16').hidden=n!==16;$('page17').hidden=n!==17;$('page18').hidden=n!==18;$('page19').hidden=n!==19;$('page20').hidden=n!==20;$('page21').hidden=n!==21;$('page22').hidden=n!==22;$('page23').hidden=n!==23;$('page24').hidden=n!==24;$('page25').hidden=n!==25;$('page26').hidden=n!==26;$('page27').hidden=n!==27;$('page28').hidden=n!==28;$('page29').hidden=n!==29;$('page30').hidden=n!==30;$('page31').hidden=n!==31;$('page32').hidden=n!==32;$('page33').hidden=n!==33;$('page34').hidden=n!==34;
+  PAGE=n;document.body.dataset.pg=n;$('page1').hidden=n!==1;$('page2').hidden=n!==2;$('page3').hidden=n!==3;$('page4').hidden=n!==4;$('page5').hidden=n!==5;$('page6').hidden=n!==6;$('page7').hidden=n!==7;$('page8').hidden=n!==8;$('page9').hidden=n!==9;$('page10').hidden=n!==10;$('page11').hidden=n!==11;$('page12').hidden=n!==12;$('page13').hidden=n!==13;$('page14').hidden=n!==14;$('page15').hidden=n!==15;$('page16').hidden=n!==16;$('page17').hidden=n!==17;$('page18').hidden=n!==18;$('page19').hidden=n!==19;$('page20').hidden=n!==20;$('page21').hidden=n!==21;$('page22').hidden=n!==22;$('page23').hidden=n!==23;$('page24').hidden=n!==24;$('page25').hidden=n!==25;$('page26').hidden=n!==26;$('page27').hidden=n!==27;$('page28').hidden=n!==28;$('page29').hidden=n!==29;$('page30').hidden=n!==30;$('page31').hidden=n!==31;$('page32').hidden=n!==32;$('page33').hidden=n!==33;$('page34').hidden=n!==34;$('page35').hidden=n!==35;
   document.querySelectorAll('.tab').forEach(b=>{const on=+b.dataset.p===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
-  if(n===1)renderPage1();else if(n===3)renderTrend();else if(n===4)renderTraffic();else if(n===5)renderDaily();else if(n===7)renderReport();else if(n===8)renderProduct();else if(n===9)renderWeekly();else if(n===10)renderBank();else if(n===11)renderOnline();else if(n===12)renderTarget();else if(n===13)renderAch();else if(n===14)renderTplan();else if(n===15)renderMon();else if(n===16)renderRk();else if(n===17)renderRh();else if(n===18)renderRb();else if(n===19)renderAp();else if(n===20)renderDsk();else if(n===21)renderPush();else if(n===22)renderMV('x');else if(n===23)renderMV('i');else if(n===26)renderMV('b');else if(n===27)renderVC();else if(n===28)renderAC();else if(n===29)renderSC();else if(n===30)renderDA();else if(n===31)renderFk();else if(n===32)renderDFk();else if(n===33)renderAH();else if(n===34)renderPJ();else if(n===24)renderEst();else if(n===25)renderSV();else if(n===2)render();
+  if(n===1)renderPage1();else if(n===3)renderTrend();else if(n===4)renderTraffic();else if(n===5)renderDaily();else if(n===7)renderReport();else if(n===8)renderProduct();else if(n===9)renderWeekly();else if(n===10)renderBank();else if(n===11)renderOnline();else if(n===12)renderTarget();else if(n===13)renderAch();else if(n===14)renderTplan();else if(n===15)renderMon();else if(n===16)renderRk();else if(n===17)renderRh();else if(n===18)renderRb();else if(n===19)renderAp();else if(n===20)renderDsk();else if(n===21)renderPush();else if(n===22)renderMV('x');else if(n===23)renderMV('i');else if(n===26)renderMV('b');else if(n===27)renderVC();else if(n===28)renderAC();else if(n===29)renderSC();else if(n===30)renderDA();else if(n===31)renderFk();else if(n===32)renderDFk();else if(n===33)renderAH();else if(n===34)renderPJ();else if(n===35)renderAO();else if(n===24)renderEst();else if(n===25)renderSV();else if(n===2)render();
   if(n===6)exFilterText();
   window.scrollTo(0,0);
 }
 function initTabs(){
   const tabs=[...document.querySelectorAll('.tab')];
   tabs.forEach(b=>{b.onclick=()=>showPage(+b.dataset.p);
-    b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const ord=[1,2,9,5,3,4,8,11,10,25,7,15,24,21,16,30,31,32,33,34,18,26,22,23,17,29,27,28,19,20,12,13,14,6],k=ord.indexOf(PAGE),n=ord[(k+(e.key==='ArrowRight'?1:ord.length-1))%ord.length];showPage(n);$('tab'+n).focus()}}});
+    b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const ord=[1,2,9,5,3,4,8,11,10,25,7,15,24,21,16,30,31,32,33,34,35,18,26,22,23,17,29,27,28,19,20,12,13,14,6],k=ord.indexOf(PAGE),n=ord[(k+(e.key==='ArrowRight'?1:ord.length-1))%ord.length];showPage(n);$('tab'+n).focus()}}});
 }
 /* ===== Halaman 33: Analisa Per Jam (per jam x outlet) ===== */
 const AHS={date:'',item:'all',met:'q',ch:'all',prod:'all',area:'all'};
@@ -3114,6 +3140,93 @@ function renderPJ(){
   hrs.forEach((h,k)=>{html+=`<tr><td><b>${ahHour(h)}</b></td>`+cols.map(c=>{const v=val(h,c);return v?`<td style="text-align:right;${bg(v,mx,'#3b82f6')}">${fmt(v)}</td>`:'<td></td>'}).join('')+
     `<td style="text-align:right;${sep};${rT[k]?bg(rT[k],mxT,'#f59e0b'):''}"><b>${rT[k]?fmt(rT[k]):''}</b></td><td style="text-align:right">${rT[k]?fmt(avg(rT[k])):''}</td></tr>`});
   html+='</tbody><tfoot><tr><td><b>TTL</b></td>'+cT.map(v=>`<td style="text-align:right"><b>${v?fmt(v):''}</b></td>`).join('')+`<td style="text-align:right;${sep}"><b>${fmt(grand)}</b></td><td style="text-align:right"><b>${fmt(grand/n)}</b></td></tr></tfoot></table></div></section>`;
+  W.innerHTML=html;
+}
+/* ===== Halaman 35: Analisa Per Jam Online (Online | Offline | Total per outlet) ===== */
+const AOS={date:'',item:'all',met:'q',prod:'all',area:'all'};
+function renderAO(){
+  const W=$('ao_wrap');
+  if(!DBC){W.innerHTML='<div class="empty">Menyiapkan data transaksi per jam…</div>';loadDb().then(()=>{if(PAGE===35)renderAO()}).catch(e=>{W.innerHTML='<div class="empty">Gagal memuat data: '+e.message+'</div>'});return}
+  const X=DBC;ahPrep(X);
+  const dates=X.dates.slice().sort(),dmin=dates[0],dmax=dates[dates.length-1];
+  if(!AOS.date||AOS.date>dmax||AOS.date<dmin)AOS.date=dmax;
+  const di=$('ao_date');di.min=dmin;di.max=dmax;di.value=AOS.date;
+  di.onchange=e=>{if(e.target.value){AOS.date=e.target.value;renderAO()}};
+  const step=k=>{const d=new Date(AOS.date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+k);const v=d.toISOString().slice(0,10);if(v>=dmin&&v<=dmax){AOS.date=v;renderAO()}};
+  $('ao_prev').onclick=()=>step(-1);$('ao_next').onclick=()=>step(1);$('ao_last').onclick=()=>{AOS.date=dmax;renderAO()};
+  $('ao_prev').disabled=AOS.date<=dmin;$('ao_next').disabled=AOS.date>=dmax;
+  const sel=$('ao_item');
+  if(sel.dataset.src!==String(AHC.items.length)){
+    sel.innerHTML='<option value="all">All Item (ikut filter Produk)</option><optgroup label="Item">'+AHC.items.map(r=>`<option value="i${r[0]}">${String(r[1]).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</option>`).join('')+'</optgroup>';
+    sel.dataset.src=String(AHC.items.length)}
+  sel.value=AOS.item;if(sel.value!==AOS.item){AOS.item='all';sel.value='all'}
+  sel.onchange=e=>{AOS.item=e.target.value;renderAO()};
+  const chipsX=(box,list,cur,fn)=>{const e=$(box);e.innerHTML='';list.forEach(([v,tx])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=tx;b.setAttribute('aria-pressed',cur===v);b.onclick=()=>fn(v);e.appendChild(b)})};
+  chipsX('ao_metChips',[['q','Qty'],['b','Bill'],['n','Net Sales (Rp ribu)']],AOS.met,v=>{AOS.met=v;renderAO()});
+  chipsX('ao_areaChips',[['all','All Area'],['jkt','Jakarta'],['sby','Surabaya']],AOS.area,v=>{AOS.area=v;renderAO()});
+  prodChips('ao_prodChips',AOS,renderAO);$('ao_prodChips').style.opacity=AOS.item==='all'?'':'.45';
+  const dIdx=X.dates.indexOf(AOS.date),rows=AHC.byDate.get(dIdx)||[];
+  const iSel=AOS.item[0]==='i'?+AOS.item.slice(1):-1,pc=xCh(X);
+  // key: h*1000 + outletIdx*2 + (online?1:0)
+  const V=new Map(),B=new Map(),act=new Set();let hmin=7,hmax=22;
+  const fT={};
+  for(const i of rows){
+    const on=pc[X.p[i]]!=null?1:0,o=X.o[i];act.add(X.outlets[o]);
+    let q=X.q[i];
+    if(iSel>=0){if(X.n[i]!==iSel)continue}
+    else if(AOS.prod==='all'){if(X.maps[X.mp[i]].k==='Tidak dihitung')continue}
+    else{const mp=X.maps[X.mp[i]];let qq=0,hit=false;
+      for(const k of AOS.prod){if(k==='bd'){if(String(mp.k||'').startsWith('Bundle')){qq+=q;hit=true}}else{const m=mp.m[AH_PM[k]];if(m){qq+=q*m;hit=true}}}
+      if(!hit)continue;q=qq}
+    const h=Math.floor(X.t[i]/3600);if(h<hmin)hmin=h;if(h>hmax)hmax=h;
+    const key=h*1000+o*2+on;
+    if(AOS.met==='q')V.set(key,(V.get(key)||0)+q);
+    else if(AOS.met==='n')V.set(key,(V.get(key)||0)+X.nt[i]);
+    else{let st=B.get(key);if(!st){st=new Set();B.set(key,st)}st.add(X.r[i])}
+  }
+  if(AOS.met==='b')B.forEach((st,k)=>V.set(k,st.size));
+  const oIdx=o=>X.outlets.indexOf(o);
+  // display groups: each {lab, os:[outlet idx], t}
+  const G=[];const grpDef=[['jkt','JAKARTA'],['sby','SURABAYA']];
+  const ordAll=AH_COLS.map(c=>c[0]).concat(X.outlets.filter(o=>!AH_COLS.some(c=>c[0]===o)));
+  const lab=o=>(AH_COLS.find(c=>c[0]===o)||[o,o.toUpperCase()])[1];
+  grpDef.forEach(([a,L])=>{if(AOS.area!=='all'&&AOS.area!==a)return;
+    const oa=ordAll.filter(o=>AREAS[a].o.includes(o)&&act.has(o));if(!oa.length)return;
+    oa.forEach(o=>G.push({lab:lab(o),os:[oIdx(o)],t:0}));G.push({lab:L,os:oa.map(oIdx),t:1})});
+  if(AOS.area==='all'){ordAll.forEach(o=>{if(act.has(o)&&!AREAS.jkt.o.includes(o)&&!AREAS.sby.o.includes(o))G.push({lab:lab(o),os:[oIdx(o)],t:0})});
+    const all=X.outlets.map((o,k)=>k).filter(k=>act.has(X.outlets[k]));if(all.length)G.push({lab:'ALL AREA',os:all,t:2})}
+  const hari=HARI[new Date(AOS.date+'T00:00:00Z').getUTCDay()];
+  const arL=AOS.area==='all'?'All Area':AOS.area==='jkt'?'Jakarta (Jabotabek)':'Surabaya';
+  const metL=AOS.met==='q'?'Qty':AOS.met==='b'?'Bill':'Net Sales (Rp ribu)';
+  const itL=iSel>=0?(AHC.items.find(r=>r[0]===iSel)?.[1]||''):prodLbl(AOS);
+  $('ao_show').textContent=hari+', '+dShort(AOS.date)+' · '+itL+' · '+arL+' · '+metL;
+  const ttl='Analisa Per Jam Online · '+$('ao_show').textContent;
+  $('ao_pdf').onclick=()=>{
+    $('ao_ph').innerHTML='<b>Analisa Per Jam Online a better cup</b> · '+$('ao_show').textContent+'<br><small>Online = GrabFood, GoFood, ShopeeFood, Tokopedia. Data s.d '+dLong(D.lastDate)+'. Dicetak '+new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})+'</small>';
+    const t=document.title;document.title='Analisa Per Jam Online - '+AOS.date+' - '+arL;
+    document.body.classList.add('pr-rekap');const done=()=>{document.body.classList.remove('pr-rekap');$('ao_ph').innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
+    window.addEventListener('afterprint',done);window.print();setTimeout(done,1500)};
+  if(!G.length){W.innerHTML='<section><h2>'+ttl+'</h2><p class="note">Tidak ada transaksi di tanggal ini untuk area terpilih.</p></section>';return}
+  const hrs=[];for(let h=hmin;h<=hmax;h++)hrs.push(h);
+  const v=(h,os,k)=>{let a=0;for(const o of os){if(k!==0)a+=V.get(h*1000+o*2+1)||0;if(k!==1)a+=V.get(h*1000+o*2)||0}return a}; // k:1 online,0 offline,2 total
+  const sum=(os,k)=>hrs.reduce((a,h)=>a+v(h,os,k),0);
+  const fmt=x=>AOS.met==='n'?nf.format(Math.round(x/1000)):nf.format(Math.round(x));
+  const pct=x=>(x*100).toFixed(1).replace('.',',')+'%';
+  const mx={0:{},1:{},2:{}};G.forEach((g,gi)=>[0,1,2].forEach(k=>{mx[k][gi]=Math.max(1,...hrs.map(h=>v(h,g.os,k)))}));
+  const COL={1:'#3b82f6',0:'#f59e0b',2:'#10b981'};
+  const bg=(x,m,c,t)=>`background:color-mix(in srgb,${c} ${Math.max(t?14:0,Math.round(x/m*(t?60:50)))}%,transparent)`;
+  const sepS='border-left:2px solid var(--line,#cfc6ad)';
+  const grand=G.length?sum(G[G.length-1].os,2):0,grandOn=G.length?sum(G[G.length-1].os,1):0;
+  const nCols=G.length*3;
+  let html=`<section><h2>${ttl}</h2><p class="note">Total <b>${fmt(grand)}</b> · Online <b>${fmt(grandOn)}</b> (${pct(grand?grandOn/grand:0)}) · Offline <b>${fmt(grand-grandOn)}</b> (${pct(grand?(grand-grandOn)/grand:0)})</p>`;
+  html+=`<div class="tw" style="overflow-x:auto"><table class="rkt" style="table-layout:fixed;font-size:${nCols>18?'11.5px':'12.5px'};width:${64+nCols*(nCols>18?56:72)}px;max-width:${nCols>18?'none':'100%'}"><thead><tr><th rowspan="2" style="width:58px;vertical-align:bottom">JAM</th>`+
+    G.map(g=>`<th colspan="3" style="text-align:center;${sepS};${g.t===1?'background:#1E403218':g.t===2?'background:#f59e0b22':''}">${g.lab}</th>`).join('')+'</tr><tr>'+
+    G.map(g=>`<th style="text-align:right;${sepS};font-size:10.5px">Online</th><th style="text-align:right;font-size:10.5px">Offline</th><th style="text-align:right;font-size:10.5px">Total</th>`).join('')+'</tr></thead><tbody>';
+  hrs.forEach(h=>{html+=`<tr><td><b>${ahHour(h)}</b></td>`+G.map((g,gi)=>[1,0,2].map((k,j)=>{const x=v(h,g.os,k);const st=(j===0?sepS+';':'')+(x?bg(x,mx[k][gi],COL[k],g.t):'');return `<td style="text-align:right;${st}">${x?(k===2?'<b>'+fmt(x)+'</b>':fmt(x)):''}</td>`}).join('')).join('')+'</tr>'});
+  html+='</tbody><tfoot><tr><td><b>TTL</b></td>'+G.map(g=>[1,0,2].map((k,j)=>`<td style="text-align:right;${j===0?sepS:''}"><b>${fmt(sum(g.os,k))}</b></td>`).join('')).join('')+'</tr>';
+  html+='<tr><td><i>% Ch</i></td>'+G.map(g=>{const T=sum(g.os,2);return [1,0,2].map((k,j)=>`<td style="text-align:right;${j===0?sepS:''}"><i>${T?pct(sum(g.os,k)/T):'-'}</i></td>`).join('')}).join('')+'</tr>';
+  html+='<tr><td><i>% Contr</i></td>'+G.map(g=>[1,0,2].map((k,j)=>{const T=sum(G[G.length-1].os,k);return `<td style="text-align:right;${j===0?sepS:''}"><i>${T?pct(sum(g.os,k)/T):'-'}</i></td>`}).join('')).join('')+'</tr></tfoot></table></div>';
+  html+='<p class="note" style="margin-top:6px">% Ch = porsi Online/Offline terhadap Total outlet. % Contr = kontribusi terhadap '+(AOS.area==='all'?'ALL AREA':arL)+' pada kolom yang sama.</p></section>';
   W.innerHTML=html;
 }
 /* ===== Halaman 9: Weekly ===== */
