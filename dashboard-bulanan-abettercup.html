@@ -320,7 +320,10 @@ tr.psp{display:none}
   body.pr-rekap .wrap{max-width:none;padding:0}
   body.pr-rekap .phead{display:block;font-size:11px;margin:0 0 6px;line-height:1.4}
   body.pr-rekap #page30 .fpanel,body.pr-rekap #page30>.note{display:none!important}
-  body.pr-rekap #page33 .fpanel,body.pr-rekap #page34 .fpanel,body.pr-rekap #page35 .fpanel{display:none!important}
+  body.pr-rekap #page33 .fpanel,body.pr-rekap #page34 .fpanel,body.pr-rekap #page35 .fpanel,body.pr-rekap #page36 .fpanel{display:none!important}
+  body.pr-rekap #page36 section{padding:0;border:0}
+  body.pr-rekap #page36 h2{font-size:13px;margin:0 0 4px;padding-left:6px}
+  body.pr-rekap #page36 .rkt td,body.pr-rekap #page36 .rkt th{font-size:10px!important;padding:4px 6px}
   body.pr-rekap #page35 section{padding:0;border:0}
   body.pr-rekap #page35 h2{font-size:12px;margin:0 0 3px;padding-left:6px}
   body.pr-rekap #page35 .rkt td,body.pr-rekap #page35 .rkt th{font-size:7.5px!important;padding:2px 2px}
@@ -550,6 +553,8 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
     <button type="button" class="tab" role="tab" id="tab33" data-p="33" aria-controls="page33" aria-selected="false" tabindex="-1">Analisa Per Jam</button>
     <button type="button" class="tab" role="tab" id="tab34" data-p="34" aria-controls="page34" aria-selected="false" tabindex="-1">Per Jam / Outlet</button>
     <button type="button" class="tab" role="tab" id="tab35" data-p="35" aria-controls="page35" aria-selected="false" tabindex="-1">Analisa Per Jam Online</button>
+    <button type="button" class="tab" role="tab" id="tab36" data-p="36" aria-controls="page36" aria-selected="false" tabindex="-1">Gross Profit Outlet</button>
+    <button type="button" class="tab" role="tab" id="tab37" data-p="37" aria-controls="page37" aria-selected="false" tabindex="-1">Update HPP</button>
     <button type="button" class="tab" role="tab" id="tab18" data-p="18" aria-controls="page18" aria-selected="false" tabindex="-1">Monthly Prod</button>
     <button type="button" class="tab" role="tab" id="tab26" data-p="26" aria-controls="page26" aria-selected="false" tabindex="-1">Monthly Bill Trans</button>
     <button type="button" class="tab" role="tab" id="tab22" data-p="22" aria-controls="page22" aria-selected="false" tabindex="-1">Monthly Value (Exc Tax)</button>
@@ -1445,6 +1450,42 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
     </div>
     <div class="phead" id="ao_ph"></div>
     <div id="ao_wrap"></div>
+  </div>
+  <div id="page36" role="tabpanel" aria-labelledby="tab36" hidden="">
+    <div class="fpanel" role="group" aria-label="Filter Gross Profit Outlet">
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Periode</span><div class="chips" id="gpo_modeChips" role="group" aria-label="Jenis periode"></div></div>
+        <div class="fgrp"><span class="fl" id="gpo_pl">Bulan</span><select id="gpo_sel" aria-label="Pilih periode"></select>
+          <button type="button" class="chip" id="gpo_prev" aria-label="Periode sebelumnya">‹</button><button type="button" class="chip" id="gpo_next" aria-label="Periode berikutnya">›</button></div>
+      </div>
+      <div class="frow fend">
+        <div class="fgrp"><span class="fl">Area</span><div class="chips" id="gpo_areaChips" role="group" aria-label="Filter area"></div></div>
+        <div class="fgrp"><span class="fl">Penjualan</span><div class="chips" id="gpo_chChips" role="group" aria-label="Filter channel penjualan"></div></div>
+      </div>
+      <div class="frow fend">
+        <div class="fgrp"><span class="fshow">Ditampilkan: <b id="gpo_show"></b></span>
+          <button type="button" class="chip exp" id="gpo_pdf">Export PDF</button>
+          <button type="button" class="chip exp" id="gpo_xls">Download HPP (Excel)</button> <span class="fshow" id="gpo_msg"></span></div>
+      </div>
+    </div>
+    <div class="phead" id="gpo_ph"></div>
+    <div id="gpo_wrap"></div>
+  </div>
+  <div id="page37" role="tabpanel" aria-labelledby="tab37" hidden="">
+    <div class="fpanel" role="group" aria-label="Update HPP">
+      <div class="frow">
+        <div class="fgrp"><span class="fl">Tampilkan</span><div class="chips" id="uh_fChips" role="group" aria-label="Filter item"></div></div>
+        <div class="fgrp"><span class="fl">Cari</span><input type="search" id="uh_q" placeholder="Nama item…" style="width:220px" aria-label="Cari item"></div>
+      </div>
+      <div class="frow fend">
+        <div class="fgrp">
+          <button type="button" class="chip exp" id="uh_dl">Download HPP (Excel)</button>
+          <button type="button" class="chip exp" id="uh_up">Upload HPP (Excel)</button><input type="file" id="uh_file" accept=".xlsx" hidden="">
+          <button type="button" class="chip" id="uh_reset">Kembalikan ke HPP default</button></div>
+        <div class="fgrp"><span class="fshow" id="uh_msg"></span></div>
+      </div>
+    </div>
+    <div id="uh_wrap"></div>
   </div>
   <div id="page17" role="tabpanel" aria-labelledby="tab17" hidden="">
     <div class="fpanel" role="group" aria-label="Filter rekap per hari">
@@ -2932,16 +2973,16 @@ function renderPage1(){
   }finally{PFX='';Object.assign(S,saved)}
 }
 function showPage(n){
-  PAGE=n;document.body.dataset.pg=n;$('page1').hidden=n!==1;$('page2').hidden=n!==2;$('page3').hidden=n!==3;$('page4').hidden=n!==4;$('page5').hidden=n!==5;$('page6').hidden=n!==6;$('page7').hidden=n!==7;$('page8').hidden=n!==8;$('page9').hidden=n!==9;$('page10').hidden=n!==10;$('page11').hidden=n!==11;$('page12').hidden=n!==12;$('page13').hidden=n!==13;$('page14').hidden=n!==14;$('page15').hidden=n!==15;$('page16').hidden=n!==16;$('page17').hidden=n!==17;$('page18').hidden=n!==18;$('page19').hidden=n!==19;$('page20').hidden=n!==20;$('page21').hidden=n!==21;$('page22').hidden=n!==22;$('page23').hidden=n!==23;$('page24').hidden=n!==24;$('page25').hidden=n!==25;$('page26').hidden=n!==26;$('page27').hidden=n!==27;$('page28').hidden=n!==28;$('page29').hidden=n!==29;$('page30').hidden=n!==30;$('page31').hidden=n!==31;$('page32').hidden=n!==32;$('page33').hidden=n!==33;$('page34').hidden=n!==34;$('page35').hidden=n!==35;
+  PAGE=n;document.body.dataset.pg=n;$('page1').hidden=n!==1;$('page2').hidden=n!==2;$('page3').hidden=n!==3;$('page4').hidden=n!==4;$('page5').hidden=n!==5;$('page6').hidden=n!==6;$('page7').hidden=n!==7;$('page8').hidden=n!==8;$('page9').hidden=n!==9;$('page10').hidden=n!==10;$('page11').hidden=n!==11;$('page12').hidden=n!==12;$('page13').hidden=n!==13;$('page14').hidden=n!==14;$('page15').hidden=n!==15;$('page16').hidden=n!==16;$('page17').hidden=n!==17;$('page18').hidden=n!==18;$('page19').hidden=n!==19;$('page20').hidden=n!==20;$('page21').hidden=n!==21;$('page22').hidden=n!==22;$('page23').hidden=n!==23;$('page24').hidden=n!==24;$('page25').hidden=n!==25;$('page26').hidden=n!==26;$('page27').hidden=n!==27;$('page28').hidden=n!==28;$('page29').hidden=n!==29;$('page30').hidden=n!==30;$('page31').hidden=n!==31;$('page32').hidden=n!==32;$('page33').hidden=n!==33;$('page34').hidden=n!==34;$('page35').hidden=n!==35;$('page36').hidden=n!==36;$('page37').hidden=n!==37;
   document.querySelectorAll('.tab').forEach(b=>{const on=+b.dataset.p===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
-  if(n===1)renderPage1();else if(n===3)renderTrend();else if(n===4)renderTraffic();else if(n===5)renderDaily();else if(n===7)renderReport();else if(n===8)renderProduct();else if(n===9)renderWeekly();else if(n===10)renderBank();else if(n===11)renderOnline();else if(n===12)renderTarget();else if(n===13)renderAch();else if(n===14)renderTplan();else if(n===15)renderMon();else if(n===16)renderRk();else if(n===17)renderRh();else if(n===18)renderRb();else if(n===19)renderAp();else if(n===20)renderDsk();else if(n===21)renderPush();else if(n===22)renderMV('x');else if(n===23)renderMV('i');else if(n===26)renderMV('b');else if(n===27)renderVC();else if(n===28)renderAC();else if(n===29)renderSC();else if(n===30)renderDA();else if(n===31)renderFk();else if(n===32)renderDFk();else if(n===33)renderAH();else if(n===34)renderPJ();else if(n===35)renderAO();else if(n===24)renderEst();else if(n===25)renderSV();else if(n===2)render();
+  if(n===1)renderPage1();else if(n===3)renderTrend();else if(n===4)renderTraffic();else if(n===5)renderDaily();else if(n===7)renderReport();else if(n===8)renderProduct();else if(n===9)renderWeekly();else if(n===10)renderBank();else if(n===11)renderOnline();else if(n===12)renderTarget();else if(n===13)renderAch();else if(n===14)renderTplan();else if(n===15)renderMon();else if(n===16)renderRk();else if(n===17)renderRh();else if(n===18)renderRb();else if(n===19)renderAp();else if(n===20)renderDsk();else if(n===21)renderPush();else if(n===22)renderMV('x');else if(n===23)renderMV('i');else if(n===26)renderMV('b');else if(n===27)renderVC();else if(n===28)renderAC();else if(n===29)renderSC();else if(n===30)renderDA();else if(n===31)renderFk();else if(n===32)renderDFk();else if(n===33)renderAH();else if(n===34)renderPJ();else if(n===35)renderAO();else if(n===36)renderGPO();else if(n===37)renderUH();else if(n===24)renderEst();else if(n===25)renderSV();else if(n===2)render();
   if(n===6)exFilterText();
   window.scrollTo(0,0);
 }
 function initTabs(){
   const tabs=[...document.querySelectorAll('.tab')];
   tabs.forEach(b=>{b.onclick=()=>showPage(+b.dataset.p);
-    b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const ord=[1,2,9,5,3,4,8,11,10,25,7,15,24,21,16,30,31,32,33,34,35,18,26,22,23,17,29,27,28,19,20,12,13,14,6],k=ord.indexOf(PAGE),n=ord[(k+(e.key==='ArrowRight'?1:ord.length-1))%ord.length];showPage(n);$('tab'+n).focus()}}});
+    b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const ord=[1,2,9,5,3,4,8,11,10,25,7,15,24,21,16,30,31,32,33,34,35,36,37,18,26,22,23,17,29,27,28,19,20,12,13,14,6],k=ord.indexOf(PAGE),n=ord[(k+(e.key==='ArrowRight'?1:ord.length-1))%ord.length];showPage(n);$('tab'+n).focus()}}});
 }
 /* ===== Halaman 33: Analisa Per Jam (per jam x outlet) ===== */
 const AHS={date:'',item:'all',met:'q',ch:'all',prod:'all',area:'all'};
@@ -3228,6 +3269,209 @@ function renderAO(){
   html+='<tr><td><i>% Contr</i></td>'+G.map(g=>[1,0,2].map((k,j)=>{const T=sum(G[G.length-1].os,k);return `<td style="text-align:right;${j===0?sepS:''}"><i>${T?pct(sum(g.os,k)/T):'-'}</i></td>`}).join('')).join('')+'</tr></tfoot></table></div>';
   html+='<p class="note" style="margin-top:6px">% Ch = porsi Online/Offline terhadap Total outlet. % Contr = kontribusi terhadap '+(AOS.area==='all'?'ALL AREA':arL)+' pada kolom yang sama.</p></section>';
   W.innerHTML=html;
+}
+/* ===== Halaman 36: Gross Profit Outlet ===== */
+/* HPP per item dari resep (HPP terakhir), per ukuran R/L. Item tanpa resep diestimasi:
+   paket bundle = qty cup x HPP rata2 cup (outlet-bulan) + qty pastry x HPP rata2 pastry + qty 1L x HPP rata2 1L;
+   pastry tanpa resep = gross x rasio HPP pastry; lainnya = gross x rasio HPP rata2; plastic bag/custom amount = 0.
+   Komisi online = 20% x nilai order online (setelah diskon, termasuk PB1) + Rp1.000/item. */
+const HPPT={"Better Strong Aren":{"R":5762.75,"L":7069.91},"Sourdough Death By Chocolate":{"-":14175.0},"Ice Mango Passionfruit Tea":{"R":8406.49,"L":10274.76},"Sourdough Smoked Beef Cheese":{"-":14175.0},"Salted Caramel Latte Cloud":{"R":9071.84,"L":10691.07},"Hot Cappucinno":{"R":5525.79,"L":6207.02},"Ice Americano":{"R":2343.46,"L":2412.73},"Panini Smoked Chicken Onion":{"-":13243.65},"Ice Matcha Latte":{"R":6763.31,"L":8160.83},"Coconut Matcha Cloud":{"R":7471.86,"L":8935.33},"Butterscotch Sea Salt Cloud":{"R":9746.65,"L":12329.16},"Ice Latte":{"R":5033.4,"L":6060.54},"Butter Croissant":{"-":11392.5},"Hot Americano":{"R":4501.52,"L":6224.77},"Ice Chocolate Latte":{"R":8144.09,"L":10096.44},"Panini Beef Cheese":{"-":13243.65},"Tiramisu Cheese Cloud":{"R":10676.69,"L":12726.85},"Almond Croissant":{"-":16275.0},"Sourdough Cranberry Creamcheese":{"-":14175.0},"Dirty Matcha":{"R":6439.48,"L":7666.77},"Americano Lemongrass Ginger":{"R":7170.51,"L":8164.29},"Mango Sticky Rice":{"R":10269.07,"L":12550.15},"Avocado Chocolate":{"R":8830.3,"L":10273.22},"Ice Lime Honey Tea":{"R":7440.21,"L":9308.48},"Hot Latte":{"R":5525.79,"L":6207.02},"Better Mild Aren":{"R":5762.75,"L":7069.91},"Americano Mango Passionfruit":{"R":6003.76,"L":6636.69},"Ice Lemongrass Ginger Tea":{"R":9616.06,"L":11337.84},"Americano Lime Honey":{"R":4994.66,"L":5851.95},"Dirty Cendol":{"R":8705.54,"L":10507.73},"Hot Chocolate Latte":{"R":9406.65,"L":12258.34},"Salted Caramel Chocolate Cloud":{"R":11853.42,"L":14168.05},"Avocado Coffee":{"R":5350.45,"L":6402.27},"Chocolate Matcha Cloud":{"R":10232.0,"L":12447.74},"Cheese Bagel":{"-":10500.0},"Putu Bambu Cloud":{"R":10717.24,"L":12670.49},"Coconut Aren Latte Cloud":{"R":8501.8,"L":10641.57},"Hot Matcha Latte":{"R":8581.99,"L":10800.68},"Hot Lemongrass Ginger Tea":{"R":8045.34,"L":9855.69},"Hot Lime Honey Tea":{"R":5869.49,"L":6744.81},"Butterscotch Sea Salt Chocolate Cloud":{"R":11822.2,"L":14407.35},"Hot Mango Passionfruit Tea":{"R":6835.77,"L":7994.06},"Original Milk Tea":{"R":6690.84,"L":8003.85},"Lychee Milk Tea":{"R":7752.53,"L":9192.16},"Butterscotch Milk Tea":{"R":8118.28,"L":9907.11},"Air Mineral Perfect 500 ml":{"-":2344.65},"Butterscotch Sea Salt Cloud 1L":{"-":50845.0},"Americano 1L":{"-":18523.0},"Better Strong Aren 1L":{"-":37941.0},"Better Mild Aren 1L":{"-":34718.0},"Chocolate Latte 1L":{"-":36282.0},"Salted Caramel Latte Cloud 1L":{"-":46723.0},"Milk Tea 1L":{"-":31834.0},"Matcha Latte 1L":{"-":34257.0},"Mont Blanc":{"R":9938.37,"L":11822.56}};
+let GPC=new WeakMap();
+const HPPK='abc_hpp_v1';
+let HPPO=(()=>{try{return JSON.parse(localStorage.getItem(HPPK))||{}}catch(e){return {}}})(); // {item:{R,L,'-'}, _at:timestamp}
+const hppSave=()=>{HPPO._at=Date.now();try{localStorage.setItem(HPPK,JSON.stringify(HPPO))}catch(e){}GPC=new WeakMap()};
+const hppGet=nm=>{const o=HPPO[nm],d=HPPT[nm];if(!o)return d||null;const r=Object.assign({},d||{},o);for(const k in r)if(r[k]==null||r[k]==='')delete r[k];return Object.keys(r).length?r:null};
+const hppSrc=(nm,sz)=>HPPO[nm]&&HPPO[nm][sz]!=null&&HPPO[nm][sz]!==''?'Update manual':HPPT[nm]&&HPPT[nm][sz]!=null?'Resep default':'';
+function gpPrep(X){
+  let G=GPC.get(X);if(G)return G;
+  const N=X.d.length,hpp=new Float64Array(N),kom=new Float64Array(N),pc=xCh(X);
+  const unit=X.nl.map(nm=>hppGet(nm));
+  const vz=X.vl.map(v=>{v=String(v).trim().toLowerCase();return v==='reguler'||v==='regular'?'R':v==='large'?'L':'-'});
+  const bundC=X.cl.indexOf('Bundle_Package');
+  const mon=X.dates.map(d=>+d.slice(5,7));
+  const est=new Uint8Array(N);
+  const cupH={},cupQ={};let pasH=0,pasQ=0,pasG=0,l1H=0,l1Q=0,allH=0,allG=0;
+  for(let i=0;i<N;i++){
+    const u=unit[X.n[i]],mp=X.maps[X.mp[i]],q=X.q[i],gnr=X.g[i]-X.rf[i];
+    const hu=u?u[vz[X.v[i]]]:undefined;
+    if(hu!=null){hpp[i]=hu*q;allH+=hpp[i];allG+=gnr;
+      const k=mp.k||'';
+      if(k.includes('Better Cup')&&X.c[i]!==bundC){const key=X.o[i]+'_'+mon[X.d[i]];cupH[key]=(cupH[key]||0)+hpp[i];cupQ[key]=(cupQ[key]||0)+q*(mp.m[0]||0)}
+      if(k==='Pastry'){pasH+=hpp[i];pasQ+=q;pasG+=gnr}
+      if(k.includes('1 L')){l1H+=hpp[i];l1Q+=q}
+    }else est[i]=3;
+    if(pc[X.p[i]]!=null)kom[i]=0.2*(X.nt[i]+X.tx[i])+1000*q;
+  }
+  const cupAll=(()=>{let h=0,q=0;for(const k in cupH){h+=cupH[k];q+=cupQ[k]}return q?h/q:0})();
+  const pasU=pasQ?pasH/pasQ:0,pasR=pasG?pasH/pasG:0,l1U=l1Q?l1H/l1Q:0,allR=allG?allH/allG:0;
+  for(let i=0;i<N;i++){if(!est[i])continue;
+    const mp=X.maps[X.mp[i]],q=X.q[i],gnr=X.g[i]-X.rf[i],k=mp.k||'';
+    if(X.c[i]===bundC){const key=X.o[i]+'_'+mon[X.d[i]];const cu=cupQ[key]?cupH[key]/cupQ[key]:cupAll;
+      hpp[i]=q*((mp.m[0]||0)*cu+(mp.m[2]||0)*pasU+(mp.m[1]||0)*l1U);est[i]=1}
+    else if(k==='Pastry'){hpp[i]=gnr*pasR;est[i]=2}
+    else if(k==='Tidak dihitung'){hpp[i]=0;est[i]=4}
+    else{hpp[i]=gnr*allR;est[i]=3}
+  }
+  G={hpp,kom,est,vz,par:{cupH,cupQ,cupAll,pasU,pasR,l1U,allR}};GPC.set(X,G);return G;
+}
+const GPOS={mode:'m',m:'',w:'',area:'all',ch:'all'};
+function renderGPO(){
+  const W=$('gpo_wrap');
+  if(!DBC){W.innerHTML='<div class="empty">Menyiapkan data transaksi…</div>';loadDb().then(()=>{if(PAGE===36)renderGPO()}).catch(e=>{W.innerHTML='<div class="empty">Gagal memuat data: '+e.message+'</div>'});return}
+  const X=DBC,GP=gpPrep(X);
+  const months=[...new Set(X.dates.map(d=>d.slice(0,7)))].sort();
+  const wkOf=ds=>{const d=new Date(ds+'T00:00:00Z'),wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);return d.toISOString().slice(0,10)};
+  const weeks=[...new Set(X.dates.map(wkOf))].sort();
+  if(!GPOS.m||!months.includes(GPOS.m))GPOS.m=months[months.length-1];
+  if(!GPOS.w||!weeks.includes(GPOS.w))GPOS.w=weeks[weeks.length-1];
+  const chipsX=(box,list,cur,fn)=>{const e=$(box);e.innerHTML='';list.forEach(([v,tx])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=tx;b.setAttribute('aria-pressed',cur===v);b.onclick=()=>fn(v);e.appendChild(b)})};
+  chipsX('gpo_modeChips',[['m','Bulan'],['w','Week'],['y','YTD']],GPOS.mode,v=>{GPOS.mode=v;renderGPO()});
+  const M=GPOS.mode,sel=$('gpo_sel');
+  const lastD=X.dates.slice().sort().pop();
+  const wEnd=a=>{const d=new Date(a+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+6);return d.toISOString().slice(0,10)};
+  const opts=M==='m'?months.map(m=>[m,mlabel(m)]):M==='w'?weeks.map(a=>[a,'Week '+(+isoWeekKey(a).split('-W')[1])+' ('+dShort(a)+' s.d '+dShort(wEnd(a)<lastD?wEnd(a):lastD)+')']):[['y','1 Jan s.d '+dShort(lastD)+' '+lastD.slice(0,4)]];
+  $('gpo_pl').textContent=M==='m'?'Bulan':M==='w'?'Week':'Periode';
+  sel.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+  sel.value=M==='m'?GPOS.m:M==='w'?GPOS.w:'y';
+  sel.onchange=e=>{if(M==='m')GPOS.m=e.target.value;else if(M==='w')GPOS.w=e.target.value;renderGPO()};
+  const oi=opts.findIndex(o=>o[0]===sel.value);
+  $('gpo_prev').disabled=oi<=0;$('gpo_next').disabled=oi>=opts.length-1;
+  const mv=k=>{const v=opts[oi+k][0];if(M==='m')GPOS.m=v;else GPOS.w=v;renderGPO()};
+  $('gpo_prev').onclick=()=>mv(-1);$('gpo_next').onclick=()=>mv(1);
+  chipsX('gpo_areaChips',[['all','All Area'],['jkt','Jakarta'],['sby','Surabaya']],GPOS.area,v=>{GPOS.area=v;renderGPO()});
+  chChips('gpo_chChips',GPOS.ch,v=>{GPOS.ch=v;renderGPO()});
+  let a,b,perL;
+  if(M==='m'){a=GPOS.m+'-01';b=GPOS.m+'-31';perL=mlabel(GPOS.m)}
+  else if(M==='w'){a=GPOS.w;b=wEnd(a);perL=opts[oi][1]}
+  else{a=lastD.slice(0,4)+'-01-01';b=lastD;perL='YTD '+opts[0][1]}
+  const dOK=X.dates.map(d=>d>=a&&d<=b),pc=xCh(X);
+  $('gpo_xls').onclick=()=>hppExcel(dOK,perL,(M==='m'?GPOS.m:M==='w'?GPOS.w:'YTD'));
+  const oOK=X.outlets.map(o=>GPOS.area==='all'||AREAS[GPOS.area].o.includes(o));
+  const R=X.outlets.map(()=>({gr:0,dc:0,net:0,hpp:0,kom:0,days:new Set()}));const allDays=new Set();
+  for(let i=0;i<X.d.length;i++){
+    if(!dOK[X.d[i]]||!oOK[X.o[i]])continue;
+    if(GPOS.ch!=='all'&&!chOKp(GPOS.ch,pc[X.p[i]]))continue;
+    const r=R[X.o[i]];r.gr+=X.g[i]-X.rf[i];r.dc+=X.dc[i];r.net+=X.nt[i];r.hpp+=GP.hpp[i];r.kom+=GP.kom[i];
+    if(X.nt[i]>0){r.days.add(X.d[i]);allDays.add(X.d[i])}
+  }
+  const NMS={'Petra University':'Petra Univ.'};
+  const rows=X.outlets.map((o,k)=>({o:NMS[o]||o,...R[k],nd:R[k].days.size})).filter(r=>r.net>0).sort((x,y)=>(y.net-y.hpp)-(x.net-x.hpp));
+  const chL=GPOS.ch==='all'?'':' · '+chName(GPOS.ch),arL=GPOS.area==='all'?'All Area':GPOS.area==='jkt'?'Jakarta (Jabotabek)':'Surabaya';
+  $('gpo_show').textContent=perL+' · '+arL+chL;
+  const ttl='Gross Profit Outlet · '+$('gpo_show').textContent;
+  $('gpo_pdf').onclick=()=>{
+    $('gpo_ph').innerHTML='<b>Gross Profit Outlet a better cup</b> · '+$('gpo_show').textContent+'<br><small>Data s.d '+dLong(lastD)+'. Dicetak '+new Date().toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})+'</small>';
+    const t=document.title;document.title='Gross Profit Outlet - '+(M==='m'?GPOS.m:M==='w'?GPOS.w:'YTD')+' - '+arL;
+    document.body.classList.add('pr-rekap');const done=()=>{document.body.classList.remove('pr-rekap');$('gpo_ph').innerHTML='';document.title=t;window.removeEventListener('afterprint',done)};
+    window.addEventListener('afterprint',done);window.print();setTimeout(done,1500)};
+  if(!rows.length){W.innerHTML='<section><h2>'+ttl+'</h2><p class="note">Tidak ada transaksi di periode ini.</p></section>';return}
+  const T={o:'Total',gr:0,dc:0,net:0,hpp:0,kom:0,nd:allDays.size};rows.forEach(r=>{T.gr+=r.gr;T.dc+=r.dc;T.net+=r.net;T.hpp+=r.hpp;T.kom+=r.kom});
+  const j1=v=>(v/1e6).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const p1=v=>isFinite(v)?(v*100).toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'-';
+  const avgGP=T.net?(T.net-T.hpp)/T.net:0,avgGPa=T.net?(T.net-T.hpp-T.kom)/T.net:0;
+  const col=(v,avg)=>v>=avg+0.005?'color:#2E7D32;font-weight:700':v<avg-0.03?'color:#B23A2A;font-weight:700':'';
+  const line=(r,tot)=>{const gp=r.net-r.hpp,gpa=gp-r.kom,st=tot?'font-weight:700':'';
+    return `<tr${tot?' style="border-top:2px solid var(--ink,#1E4032)"':''}><td style="${st}${tot?';background:#1E403214':''}">${r.o}</td>`+
+    `<td style="text-align:right">${p1(r.hpp/r.gr)}</td><td style="text-align:right">${j1(r.gr)}</td><td style="text-align:right">${j1(r.dc)}</td><td style="text-align:right;${tot?st:r.dc/r.gr>T.dc/T.gr+0.03?'color:#B23A2A;font-weight:700':''}">${p1(r.gr?r.dc/r.gr:0)}</td><td style="text-align:right">${j1(r.net)}</td><td style="text-align:right">${j1(r.hpp)}</td>`+
+    `<td style="text-align:right;font-weight:700">${j1(gp)}</td><td style="text-align:right;${tot?st:col(gp/r.net,avgGP)}">${p1(gp/r.net)}</td>`+
+    `<td style="text-align:right">${r.kom?j1(r.kom):'–'}</td><td style="text-align:right;font-weight:700">${j1(gpa)}</td><td style="text-align:right;${tot?st:col(gpa/r.net,avgGPa)}">${p1(gpa/r.net)}</td>`+
+    `<td style="text-align:right">${r.nd?j1(gp/r.nd):'-'}</td></tr>`};
+  const best=rows.reduce((x,y)=>(y.net-y.hpp)/y.net>(x.net-x.hpp)/x.net?y:x),worst=rows.reduce((x,y)=>(y.net-y.hpp-y.kom)/y.net<(x.net-x.hpp-x.kom)/x.net?y:x);
+  let html=`<section><h2>${ttl}</h2><p class="note">GP <b>Rp ${j1(T.net-T.hpp)} jt (${p1(avgGP)})</b>, setelah komisi online <b>Rp ${j1(T.net-T.hpp-T.kom)} jt (${p1(avgGPa)})</b> · GP % tertinggi <b>${best.o}</b> ${p1((best.net-best.hpp)/best.net)} · GP % setelah komisi terendah <b>${worst.o}</b> ${p1((worst.net-worst.hpp-worst.kom)/worst.net)}</p>`;
+  html+=`<div class="tw"><table class="rkt" style="table-layout:fixed;width:1380px;max-width:100%"><thead><tr><th style="width:130px">Outlet</th>`+
+    ['% COGS','Gross Sales','Disc','% Disc','Net Sales','HPP','Gross Profit','GP %','Komisi Online','GP setelah komisi','GP % setelah komisi','GP / hari'].map(h=>`<th style="text-align:right;white-space:normal;line-height:1.25;vertical-align:bottom">${h}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.map(r=>line(r,false)).join('')+'</tbody><tfoot>'+line(T,true)+'</tfoot></table></div>';
+  html+='</section>';
+  W.innerHTML=html;
+}
+/* ===== Download HPP (Excel) & Halaman 37: Update HPP ===== */
+const HPM=['Resep','Estimasi paket bundle','Estimasi rasio pastry','Estimasi rasio rata-rata','Tidak dihitung (0)'];
+function hppItems(X){ // item x ukuran yang pernah terjual
+  const GP=gpPrep(X),m=new Map();
+  for(let i=0;i<X.d.length;i++){const k=X.n[i]+'|'+GP.vz[X.v[i]];let r=m.get(k);if(!r){r={n:X.n[i],sz:GP.vz[X.v[i]],kel:X.maps[X.mp[i]].k||'',q:0,last:''};m.set(k,r)}r.q+=X.q[i];const d=X.dates[X.d[i]];if(d>r.last)r.last=d}
+  return [...m.values()];
+}
+async function hppExcel(dOK,perL,tag){
+  const msg=$('gpo_msg')||$('uh_msg');
+  try{
+    if(msg)msg.textContent='Menyiapkan file…';await new Promise(z=>setTimeout(z,30));
+    const X=await loadDb(),GP=gpPrep(X),P=GP.par;
+    if(!dOK)dOK=X.dates.map(()=>true);
+    const H=['Item','Ukuran','HPP per unit','Sumber HPP','Kelompok','Qty (Jan s.d data terakhir)','Terakhir terjual'];
+    const it=hppItems(X).filter(r=>r.kel!=='Tidak dihitung').sort((a,b)=>X.nl[a.n].localeCompare(X.nl[b.n])||a.sz.localeCompare(b.sz));
+    // tambahkan juga item di tabel HPP yang belum pernah terjual
+    const seen=new Set(it.map(r=>X.nl[r.n]+'|'+r.sz));
+    const extra=[];new Set(Object.keys(HPPT).concat(Object.keys(HPPO).filter(k=>k!=='_at'))).forEach(nm=>{const u=hppGet(nm)||{};for(const sz in u)if(!seen.has(nm+'|'+sz))extra.push([nm,sz,XN(u[sz]),hppSrc(nm,sz),'',0,''])});
+    const s1={name:'HPP Resep',freeze:1,rows:[H.map(XB)].concat(it.map(r=>{const nm=X.nl[r.n],u=hppGet(nm),v=u&&u[r.sz]!=null?u[r.sz]:null;
+      return [nm,r.sz,v==null?'':XN(v),v==null?'Belum ada (diestimasi)':hppSrc(nm,r.sz),r.kel,XN(r.q),r.last]})).concat(extra)};
+    // pemakaian di periode
+    const agg=new Map();
+    for(let i=0;i<X.d.length;i++){if(!dOK[X.d[i]])continue;const k=X.n[i]+'|'+GP.vz[X.v[i]]+'|'+GP.est[i];let r=agg.get(k);
+      if(!r){r={n:X.n[i],sz:GP.vz[X.v[i]],m:GP.est[i],kel:X.maps[X.mp[i]].k||'',q:0,gr:0,dc:0,net:0,hpp:0};agg.set(k,r)}
+      r.q+=X.q[i];r.gr+=X.g[i]-X.rf[i];r.dc+=X.dc[i];r.net+=X.nt[i];r.hpp+=GP.hpp[i]}
+    const ag=[...agg.values()].sort((a,b)=>b.hpp-a.hpp);
+    const T=ag.reduce((t,r)=>{t.q+=r.q;t.gr+=r.gr;t.dc+=r.dc;t.net+=r.net;t.hpp+=r.hpp;return t},{q:0,gr:0,dc:0,net:0,hpp:0});
+    const s2={name:'Pemakaian HPP',freeze:3,rows:[[XB('Pemakaian HPP per item · '+perL)],[],['Item','Ukuran','Kelompok','Metode HPP','Qty','Gross Sales','Disc','Net Sales','HPP total','HPP per unit','% COGS (HPP ÷ Gross)','GP %'].map(XB)]
+      .concat(ag.map(r=>[X.nl[r.n],r.sz,r.kel,HPM[r.m],XN(r.q),XN(r.gr),XN(r.dc),XN(r.net),XN(r.hpp),XN(r.q?r.hpp/r.q:0),XP(r.gr?r.hpp/r.gr:0),XP(r.net?(r.net-r.hpp)/r.net:0)]))
+      .concat([[XB('Total'),'','','',XBN(T.q),XBN(T.gr),XBN(T.dc),XBN(T.net),XBN(T.hpp),'',XBP(T.gr?T.hpp/T.gr:0),XBP(T.net?(T.net-T.hpp)/T.net:0)]])};
+    const mkey=[...new Set(Object.keys(P.cupQ))].sort();
+    const s3={name:'Parameter Estimasi',rows:[[XB('Parameter estimasi HPP (dihitung dari item yang punya resep)')],[],
+      ['HPP rata-rata per pastry (Rp/pcs)',XN(P.pasU)],['Rasio HPP pastry (HPP ÷ Gross)',XP(P.pasR)],['HPP rata-rata Better 1 L (Rp/btl)',XN(P.l1U)],['Rasio HPP rata-rata semua item (HPP ÷ Gross)',XP(P.allR)],['HPP rata-rata per cup, semua outlet (Rp/cup)',XN(P.cupAll)],[],
+      [XB('HPP rata-rata per cup per outlet per bulan (untuk paket bundle)')],['Outlet','Bulan','HPP per cup (Rp)'].map(XB)]
+      .concat(mkey.map(k=>{const [o,m]=k.split('_');return [X.outlets[+o],MN[+m-1],XN(P.cupQ[k]?P.cupH[k]/P.cupQ[k]:0)]}))
+      .concat([[],[XB('Cara hitung')],['Resep','HPP per unit × Qty'],['Estimasi paket bundle','Qty cup × HPP rata-rata cup outlet-bulan + Qty pastry × HPP rata-rata pastry + Qty 1 L × HPP rata-rata 1 L'],
+        ['Estimasi rasio pastry','Gross Sales × rasio HPP pastry'],['Estimasi rasio rata-rata','Gross Sales × rasio HPP rata-rata'],['Tidak dihitung','Plastic bag, custom amount: HPP 0'],
+        ['Komisi online','20% × nilai order online (setelah diskon, termasuk PB1) + Rp1.000/item'],[],['Untuk update HPP: ubah kolom HPP per unit di sheet HPP Resep, simpan, lalu upload di halaman Update HPP.']])};
+    const blob=await makeXlsx2([s1,s2,s3],null);
+    const nm='HPP_ABetterCup_'+tag+'.xlsx',a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+    if(msg)msg.textContent='File '+nm+' dibuat.';
+  }catch(e){if(msg)msg.textContent='Download gagal: '+e.message}
+}
+const UHS={f:'all',q:''};
+function renderUH(){
+  const W=$('uh_wrap');
+  if(!DBC){W.innerHTML='<div class="empty">Menyiapkan data…</div>';loadDb().then(()=>{if(PAGE===37)renderUH()}).catch(e=>{W.innerHTML='<div class="empty">Gagal memuat data: '+e.message+'</div>'});return}
+  const X=DBC;
+  // daftar item: per item, ukuran yang terjual
+  const byN=new Map();hppItems(X).forEach(r=>{if(r.kel==='Tidak dihitung')return;let o=byN.get(r.n);if(!o){o={n:r.n,nm:X.nl[r.n],kel:r.kel,q:0,last:'',sz:new Set()};byN.set(r.n,o)}o.q+=r.q;o.sz.add(r.sz);if(r.last>o.last)o.last=r.last});
+  let L=[...byN.values()].map(o=>{const u=hppGet(o.nm)||{},szs=[...o.sz].sort((a,b)=>'RL-'.indexOf(a)-'RL-'.indexOf(b));
+    const miss=szs.filter(z=>u[z]==null),man=szs.some(z=>hppSrc(o.nm,z)==='Update manual');
+    return {...o,szs,u,miss,man,st:miss.length===szs.length?'Belum ada HPP':miss.length?'Sebagian ukuran belum ada':man?'Update manual':'Resep default'}});
+  const cnt={all:L.length,miss:L.filter(r=>r.miss.length).length,man:L.filter(r=>r.man).length};
+  const e=$('uh_fChips');e.innerHTML='';[['all','Semua ('+cnt.all+')'],['miss','Belum ada HPP ('+cnt.miss+')'],['man','Update manual ('+cnt.man+')']].forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',UHS.f===v);b.onclick=()=>{UHS.f=v;renderUH()};e.appendChild(b)});
+  const qi=$('uh_q');qi.value=UHS.q;qi.oninput=()=>{UHS.q=qi.value;renderUH();const x=$('uh_q');x.focus();x.setSelectionRange(x.value.length,x.value.length)};
+  if(UHS.f==='miss')L=L.filter(r=>r.miss.length);else if(UHS.f==='man')L=L.filter(r=>r.man);
+  if(UHS.q){const q=UHS.q.toLowerCase();L=L.filter(r=>r.nm.toLowerCase().includes(q)||r.kel.toLowerCase().includes(q))}
+  L.sort((a,b)=>b.q-a.q);
+  $('uh_dl').onclick=()=>hppExcel(null,'Jan s.d data terakhir','update');
+  $('uh_up').onclick=()=>$('uh_file').click();
+  $('uh_file').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+    try{$('uh_msg').textContent='Membaca '+f.name+'…';const {rows}=await parseXlsx(await f.arrayBuffer());
+      const hi=rows.findIndex(r=>r.some(c=>/^item$/i.test(String(c).trim()))&&r.some(c=>/hpp/i.test(String(c))));
+      if(hi<0)throw new Error('kolom Item dan HPP per unit tidak ditemukan di sheet pertama.');
+      const h=rows[hi].map(c=>String(c).trim().toLowerCase()),ci=h.findIndex(c=>c==='item'),cs=h.findIndex(c=>c.startsWith('ukuran')||c==='size'),ch=h.findIndex(c=>c.startsWith('hpp'));
+      let n=0,chg=0,unk=0;const known=new Set(X.nl.concat(Object.keys(HPPT)));
+      for(const r of rows.slice(hi+1)){const nm=String(r[ci]==null?'':r[ci]).trim();if(!nm)continue;
+        let sz=String(cs>=0&&r[cs]!=null?r[cs]:'-').trim().toUpperCase();sz=sz==='REGULER'||sz==='R'?'R':sz==='LARGE'||sz==='L'?'L':'-';
+        const v=r[ch];if(v===''||v==null||isNaN(+v))continue;n++;if(!known.has(nm))unk++;
+        const cur=hppGet(nm);if(!cur||cur[sz]==null||Math.abs(cur[sz]-(+v))>0.005){HPPO[nm]=Object.assign({},HPPO[nm]||{},{[sz]:+v});chg++}}
+      hppSave();$('uh_msg').textContent=`Upload ${f.name}: ${n} baris HPP terbaca, ${chg} berubah`+(unk?`, ${unk} nama item tidak ada di data transaksi (tetap disimpan)`:'')+'.';renderUH();
+    }catch(err){$('uh_msg').textContent='Upload gagal: '+err.message}};
+  $('uh_reset').onclick=()=>{if(!confirm('Hapus semua update HPP manual dan kembali ke HPP default?'))return;HPPO={};hppSave();$('uh_msg').textContent='HPP dikembalikan ke default.';renderUH()};
+  const f0=v=>v==null?'':Math.round(v*100)/100;
+  const at=HPPO._at?new Date(HPPO._at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'';
+  let html=`<section><h2>Update HPP</h2><p class="note">${cnt.all} item terjual · ${cnt.miss} belum ada HPP (diestimasi) · ${cnt.man} diupdate manual${at?' (terakhir '+at+')':''}. Ubah angka lalu tekan Enter / pindah kolom, langsung tersimpan dan dipakai di Gross Profit Outlet. Update tersimpan di browser ini.</p>`;
+  html+='<div class="tw"><table class="rkt" style="table-layout:fixed;width:1180px;max-width:100%"><thead><tr><th style="width:330px">Item</th><th style="width:190px">Kelompok</th><th style="text-align:right">Qty</th><th style="text-align:right">Terakhir terjual</th><th style="text-align:right">HPP Reguler</th><th style="text-align:right">HPP Large</th><th style="text-align:right">HPP (tanpa ukuran)</th><th style="width:170px">Status</th></tr></thead><tbody>';
+  html+=L.map(r=>{const inp=z=>{if(!r.szs.includes(z)&&r.u[z]==null)return '<td></td>';const src=hppSrc(r.nm,z),v=r.u[z];
+      return `<td style="text-align:right"><input type="number" step="0.01" min="0" class="uh_in" data-n="${r.n}" data-z="${z}" value="${f0(v)}" placeholder="isi HPP" style="width:105px;text-align:right;${src==='Update manual'?'background:#fff4d6;':v==null?'background:#fde8e4;':''}"></td>`};
+    const stc=r.st==='Resep default'?'':r.st==='Update manual'?'color:#9A5F18;font-weight:700':'color:#B23A2A;font-weight:700';
+    return `<tr><td>${String(r.nm).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</td><td>${r.kel}</td><td style="text-align:right">${nf.format(r.q)}</td><td style="text-align:right">${dShort(r.last)}</td>${inp('R')}${inp('L')}${inp('-')}<td style="${stc}">${r.st}</td></tr>`}).join('');
+  html+='</tbody></table></div></section>';
+  W.innerHTML=html;
+  W.querySelectorAll('.uh_in').forEach(el=>el.onchange=()=>{const nm=X.nl[+el.dataset.n],z=el.dataset.z,v=el.value.trim();
+    const o=Object.assign({},HPPO[nm]||{});if(v===''){if(HPPT[nm]&&HPPT[nm][z]!=null)o[z]='';else delete o[z]}else o[z]=+v;
+    if(HPPT[nm]&&HPPT[nm][z]!=null&&o[z]!==''&&Math.abs(HPPT[nm][z]-o[z])<0.005)delete o[z];
+    if(Object.keys(o).length)HPPO[nm]=o;else delete HPPO[nm];hppSave();$('uh_msg').textContent='HPP '+nm+' ('+z+') disimpan.';renderUH()});
 }
 /* ===== Halaman 9: Weekly ===== */
 const WS={area:'all',outlet:'all',ch:'all',from:'',to:''};
