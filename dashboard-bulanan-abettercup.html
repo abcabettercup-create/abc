@@ -1734,7 +1734,7 @@ body.pr-rekap .vcg{grid-template-columns:minmax(0,1fr) 46mm;gap:4mm}
         <div class="frow">
           <span class="fl">Cara gabung</span>
           <div class="chips" id="g_modeChips">
-            <button type="button" class="chip" data-m="replace" aria-pressed="true">Ganti data pada tanggal dan outlet yang sama</button>
+            <button type="button" class="chip" data-m="replace" aria-pressed="true">Ikuti isi sheet (data yang dihapus di sheet ikut hilang)</button>
             <button type="button" class="chip" data-m="full" aria-pressed="false">Ganti seluruh data dengan isi sheet</button>
             <button type="button" class="chip" data-m="append" aria-pressed="false">Tambah saja (lewati struk kembar)</button>
           </div>
@@ -6126,7 +6126,10 @@ async function gApplyRecs(mode,auto){
       throw new Error('isi sheet ('+nf.format(recs.length)+' baris) jauh lebih sedikit dari data dashboard ('+nf.format(before)+' baris), jadi tidak diterapkan otomatis. Buka Import-Export dan pilih cara gabung yang sesuai, lalu klik Sinkron sekarang.');
     base=[];
   }else if(mode==='replace'){
-    const drop=new Set(recs.map(r=>r.date+'|'+r.o));base=base.filter(r=>!drop.has(r.date+'|'+r.o));
+    /* sheet = sumber utama untuk rentang tanggalnya: semua baris lama mulai tanggal pertama di sheet diganti,
+       termasuk tanggal/outlet yang sudah dihapus dari sheet (tidak tertinggal di dashboard) */
+    let mn='9999';for(const r of recs)if(r.date<mn)mn=r.date;
+    base=base.filter(r=>r.date<mn);
   }else{
     const have=new Set(base.map(r=>r.o+'\u0000'+r.rec+'\u0000'+r.date));
     recs=recs.filter(r=>!have.has(r.o+'\u0000'+r.rec+'\u0000'+r.date));
